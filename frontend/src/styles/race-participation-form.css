@@ -1,0 +1,117 @@
+/* RUNHUB ATLAS — RACE PARTICIPATION FORM */
+
+.atlas-participation-form {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+}
+
+
+/* Form fields */
+
+.atlas-participation-form .ant-form-item {
+    margin-bottom: 20px;
+}
+
+.atlas-participation-form .ant-form-item-label {
+    padding-bottom: 8px;
+}
+
+.atlas-participation-form .ant-form-item-label>label {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-participation-form .ant-input,
+.atlas-participation-form .ant-input-number,
+.atlas-participation-form .ant-picker,
+.atlas-participation-form .ant-select {
+    width: 100%;
+}
+
+.atlas-participation-form .ant-input,
+.atlas-participation-form .ant-input-number,
+.atlas-participation-form .ant-picker {
+    border-radius: 10px;
+}
+
+
+/* Date and distance */
+
+.atlas-participation-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.atlas-participation-form__row>.ant-form-item {
+    min-width: 0;
+}
+
+
+/* Additional information */
+
+.atlas-participation-form .ant-collapse {
+    margin-bottom: 20px;
+
+    border-top: 1px solid var(--atlas-border);
+    border-bottom: 1px solid var(--atlas-border);
+    border-radius: 0;
+}
+
+.atlas-participation-form .ant-collapse-header {
+    padding: 14px 0 !important;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-participation-form .ant-collapse-body {
+    padding: 4px 0 0;
+}
+
+.atlas-participation-form textarea {
+    resize: vertical;
+}
+
+
+/* Actions */
+
+.atlas-participation-form__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+
+    padding-top: 4px;
+}
+
+.atlas-participation-form__actions .ant-btn {
+    width: 44px;
+    height: 44px;
+
+    border-radius: 12px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-participation-form .ant-form-item {
+        margin-bottom: 16px;
+    }
+
+    .atlas-participation-form__row {
+        gap: 10px;
+    }
+
+    .atlas-participation-form__actions .ant-btn {
+        width: 48px;
+        height: 48px;
+    }
+}

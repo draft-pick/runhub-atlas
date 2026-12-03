@@ -1,0 +1,366 @@
+
+/* RUNHUB ATLAS — RACES PAGE */
+
+.atlas-races-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    width: 100%;
+    max-width: 1440px;
+    min-height: 100dvh;
+
+    margin: 0 auto;
+    padding: 24px;
+}
+
+
+/* Header */
+
+.atlas-races-page__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.atlas-races-page__heading h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+
+    color: var(--atlas-text);
+}
+
+.atlas-races-page__heading p {
+    display: none;
+}
+
+.atlas-races-page__add {
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 12px;
+}
+
+
+/* Statistics */
+
+.atlas-races-page__statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+
+    padding: 4px 0 16px;
+
+    border-bottom: 1px solid var(--atlas-border);
+}
+
+.atlas-races-page__stat {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.atlas-races-page__stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 20px;
+    height: 30px;
+
+    color: var(--stat-color);
+}
+
+.atlas-races-page__stat-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.atlas-races-page__stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.atlas-races-page__stat-value {
+    font-family: var(--atlas-heading-font-family);
+    font-size: 30px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    color: var(--stat-color);
+}
+
+.atlas-races-page__stat-label {
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--atlas-text-secondary);
+}
+
+
+/* Toolbar */
+
+.atlas-races-page__toolbar {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+}
+
+.atlas-races-page__toolbar .ant-input-affix-wrapper {
+    min-height: 40px;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 10px;
+}
+
+.atlas-races-page__toolbar .ant-input-prefix {
+    margin-inline-end: 8px;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-races-page__toolbar .ant-segmented {
+    padding: 0;
+
+    background: transparent;
+    border-radius: 0;
+}
+
+.atlas-races-page__toolbar .ant-segmented-item {
+    border-radius: 0;
+
+    border-bottom: 2px solid transparent;
+
+    transition:
+        color 180ms ease,
+        border-color 180ms ease;
+}
+
+.atlas-races-page__toolbar .ant-segmented-item-selected {
+    background: transparent;
+    box-shadow: none;
+
+    border-bottom-color: var(--atlas-primary);
+
+    color: var(--atlas-primary);
+}
+
+.atlas-races-page__toolbar .ant-segmented-thumb {
+    background: transparent;
+    box-shadow: none;
+}
+
+.atlas-races-page__toolbar .ant-segmented-item-label {
+    min-height: 36px;
+    padding-inline: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 36px;
+}
+
+
+/* Year groups */
+
+.atlas-races-page__groups {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.atlas-races-page__group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.atlas-races-page__group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.atlas-races-page__group-header h2 {
+    font-family: var(--atlas-heading-font-family);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+
+    color: var(--atlas-text);
+}
+
+.atlas-races-page__group-header > span {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-races-page__group-header::after {
+    content: '';
+
+    flex: 1;
+    height: 1px;
+
+    background: var(--atlas-border);
+}
+
+
+/* Race cards */
+
+.atlas-races-page__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.atlas-races-page__grid > div {
+    min-width: 0;
+}
+
+
+/* States */
+
+.atlas-races-page__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+
+    min-height: 280px;
+    padding: 20px;
+}
+
+.atlas-races-page__state .ant-empty-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 64px;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-races-page__empty {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    max-width: 320px;
+}
+
+.atlas-races-page__empty h3 {
+    font-size: 16px;
+    font-weight: 700;
+
+    color: var(--atlas-text);
+}
+
+.atlas-races-page__empty p {
+    font-size: 12px;
+    line-height: 1.6;
+
+    color: var(--atlas-text-secondary);
+}
+
+
+/* Tablet */
+
+@media (max-width: 1199px) {
+    .atlas-races-page__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .atlas-races-page__toolbar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-races-page {
+        gap: 16px;
+
+        min-height: calc(
+            100dvh
+            - 64px
+            - env(safe-area-inset-bottom, 0px)
+        );
+
+        padding: 16px 12px 24px;
+    }
+
+    .atlas-races-page__heading h1 {
+        font-size: 24px;
+    }
+
+    .atlas-races-page__statistics {
+        gap: 8px;
+        padding: 4px 0 12px;
+    }
+
+    .atlas-races-page__stat {
+        gap: 6px;
+    }
+
+    .atlas-races-page__stat-value {
+        font-size: 28px;
+    }
+
+    .atlas-races-page__stat-label {
+        font-size: 10px;
+    }
+
+    .atlas-races-page__toolbar .ant-segmented {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .atlas-races-page__toolbar .ant-segmented-item-label {
+        padding-inline: 6px;
+        font-size: 11px;
+    }
+
+    .atlas-races-page__groups {
+        gap: 20px;
+    }
+
+    .atlas-races-page__group-header h2 {
+        font-size: 24px;
+    }
+
+    .atlas-races-page__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .atlas-races-page__state {
+        min-height: 240px;
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-races-page__toolbar .ant-segmented-item {
+        transition: none;
+    }
+}

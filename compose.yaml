@@ -1,0 +1,46 @@
+
+name: runhub-atlas
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    image: runhub-atlas-backend:latest
+
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - atlas_data:/app/data
+      - atlas_static:/app/staticfiles
+      - atlas_cache:/app/.cache
+      - atlas_locks:/app/.locks
+
+    init: true
+
+    stop_grace_period: 45s
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  atlas_data:
+  atlas_static:
+  atlas_cache:
+  atlas_locks:

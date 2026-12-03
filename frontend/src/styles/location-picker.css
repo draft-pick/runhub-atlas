@@ -1,0 +1,223 @@
+/* ========================================================
+   RUNHUB ATLAS — LOCATION PICKER
+   ======================================================== */
+
+.atlas-location-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+/* Map */
+
+.atlas-location-picker__map {
+    position: relative;
+
+    width: 100%;
+    min-height: 240px;
+
+    overflow: hidden;
+
+    background: var(--atlas-background);
+    border: 1px solid var(--atlas-border);
+    border-radius: 14px;
+}
+
+/* Marker */
+
+.atlas-location-picker__marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--atlas-primary);
+
+    cursor: grab;
+
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 40%));
+}
+
+.atlas-location-picker__marker:active {
+    cursor: grabbing;
+}
+
+/* Map hint */
+
+.atlas-location-picker__hint {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 56px;
+    z-index: 1;
+
+    padding: 10px 12px;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    color: var(--atlas-text);
+
+    background: color-mix(in srgb,
+            var(--atlas-surface) 90%,
+            transparent);
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 10px;
+
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+}
+
+/* Map controls */
+
+.atlas-location-picker__map .maplibregl-ctrl-group {
+    overflow: hidden;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 10px;
+
+    box-shadow: none;
+}
+
+.atlas-location-picker__map .maplibregl-ctrl-group button {
+    width: 36px;
+    height: 36px;
+}
+
+.atlas-location-picker__map .maplibregl-ctrl-group button+button {
+    border-top: 1px solid var(--atlas-border);
+}
+
+[data-theme='dark'] .atlas-location-picker__map .maplibregl-ctrl-icon {
+    filter: invert(1);
+}
+
+/* Footer */
+
+.atlas-location-picker__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    min-width: 0;
+    padding-top: 4px;
+}
+
+/* Coordinates */
+
+.atlas-location-picker__coordinates {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.atlas-location-picker__coordinates>span {
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-location-picker__coordinates>strong {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    color: var(--atlas-text);
+
+    overflow-wrap: anywhere;
+}
+
+/* Actions */
+
+.atlas-location-picker__actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.atlas-location-picker__actions .ant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    border-radius: 12px;
+}
+
+/* Modal */
+
+.atlas-location-picker-modal .ant-modal-content {
+    border-radius: 20px;
+}
+
+.atlas-location-picker-modal .ant-modal-header {
+    margin-bottom: 16px;
+}
+
+.atlas-location-picker-modal .ant-modal-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-location-picker-modal {
+        max-width: calc(100vw - 16px);
+        margin: 0 auto;
+    }
+
+    .atlas-location-picker-modal .ant-modal-content {
+        padding: 16px 12px;
+        border-radius: 16px;
+    }
+
+    .atlas-location-picker {
+        gap: 12px;
+    }
+
+    .atlas-location-picker__map {
+        border-radius: 12px;
+    }
+
+    .atlas-location-picker__hint {
+        top: 8px;
+        left: 8px;
+        right: 56px;
+
+        padding: 8px 10px;
+
+        font-size: 11px;
+    }
+
+    .atlas-location-picker__footer {
+        gap: 8px;
+    }
+
+    .atlas-location-picker__coordinates>strong {
+        font-size: 13px;
+    }
+
+    .atlas-location-picker__actions .ant-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .atlas-location-picker__map .maplibregl-ctrl-group button {
+        width: 40px;
+        height: 40px;
+    }
+}

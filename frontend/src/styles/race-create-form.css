@@ -1,0 +1,203 @@
+
+/* ========================================================
+   RUNHUB ATLAS — RACE FORM
+   ======================================================== */
+
+/* Location */
+
+.atlas-race-create-form__location {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 72px;
+    margin-bottom: 20px;
+    padding: 16px 0;
+
+    border-top: 1px solid var(--atlas-border);
+    border-bottom: 1px solid var(--atlas-border);
+}
+
+.atlas-race-create-form__location-icon {
+    flex-shrink: 0;
+
+    color: var(--atlas-primary);
+}
+
+/* Location information */
+
+.atlas-race-create-form__location-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.atlas-race-create-form__location-info > span {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    color: var(--atlas-text);
+}
+
+.atlas-race-create-form__location-info > small {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    color: var(--atlas-text-secondary);
+
+    overflow-wrap: anywhere;
+}
+
+/* Found location */
+
+.atlas-race-create-form__location-info
+    > .atlas-race-create-form__location-name {
+    margin-top: 2px;
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    color: var(--atlas-text);
+}
+
+/* OpenStreetMap attribution */
+
+.atlas-race-create-form__attribution {
+    align-self: flex-start;
+
+    margin-top: 4px;
+
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+
+    color: var(--atlas-text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    overflow-wrap: anywhere;
+
+    transition: color 150ms ease;
+}
+
+/* Location actions */
+
+.atlas-race-create-form__location-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+/* Location buttons */
+
+.atlas-race-create-form__geocode.ant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    color: var(--atlas-primary);
+
+    background: color-mix(
+        in srgb,
+        var(--atlas-primary) 8%,
+        transparent
+    );
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 12px;
+
+    transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease;
+}
+
+.atlas-race-create-form__geocode.ant-btn:disabled {
+    color: var(--atlas-text-secondary);
+
+    background: transparent;
+    border-color: var(--atlas-border);
+
+    opacity: 0.5;
+}
+
+.atlas-race-create-form__geocode.ant-btn:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 2px;
+}
+
+/* Hover */
+
+@media (hover: hover) {
+    .atlas-race-create-form__geocode.ant-btn:not(:disabled):hover {
+        color: var(--atlas-primary);
+
+        background: color-mix(
+            in srgb,
+            var(--atlas-primary) 15%,
+            transparent
+        );
+
+        border-color: var(--atlas-primary);
+    }
+
+    .atlas-race-create-form__attribution:hover {
+        color: var(--atlas-primary);
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-race-create-form__location {
+        gap: 10px;
+
+        min-height: 64px;
+        margin-bottom: 16px;
+        padding: 12px 0;
+    }
+
+    .atlas-race-create-form__location-actions {
+        gap: 6px;
+    }
+
+    .atlas-race-create-form__geocode.ant-btn {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* Small mobile screens */
+
+@media (max-width: 359px) {
+    .atlas-race-create-form__location {
+        flex-wrap: wrap;
+    }
+
+    .atlas-race-create-form__location-actions {
+        justify-content: flex-end;
+
+        width: 100%;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-race-create-form__geocode.ant-btn,
+    .atlas-race-create-form__attribution {
+        transition: none;
+    }
+}

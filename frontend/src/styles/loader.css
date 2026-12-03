@@ -1,0 +1,72 @@
+/* ============================================================
+   RUNHUB ATLAS — LOADER
+   ============================================================ */
+
+.atlas-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    color: var(--atlas-primary);
+
+    user-select: none;
+}
+
+
+/* Animated route */
+
+.atlas-loader__route {
+    display: block;
+
+    flex-shrink: 0;
+    overflow: visible;
+
+    filter: drop-shadow(0 0 6px color-mix(in srgb,
+                var(--atlas-primary) 40%,
+                transparent));
+}
+
+
+/* Brand */
+
+.atlas-loader__brand {
+    font-family: var(--atlas-heading-font-family);
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.12em;
+
+    color: var(--atlas-primary);
+}
+
+
+/* Loading text */
+
+.atlas-loader__text {
+    color: var(--atlas-text-secondary);
+
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.2em;
+
+    text-align: center;
+    text-transform: uppercase;
+}
+
+
+/* Fullscreen mode */
+
+.atlas-loader--fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    width: 100%;
+    height: 100dvh;
+
+    background: var(--atlas-background);
+}

@@ -1,0 +1,39 @@
+/* ============================================================
+   MANROPE — MAIN INTERFACE FONT
+   ============================================================ */
+
+@import '@fontsource-variable/manrope';
+
+
+/* ============================================================
+   BARLOW CONDENSED — SPORT TYPOGRAPHY
+   ============================================================ */
+
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+@import '@fontsource/barlow-condensed/800.css';
+
+
+/* ============================================================
+   FONT UTILITIES
+   ============================================================ */
+
+.atlas-display {
+    font-family: 'Barlow Condensed', 'Manrope Variable', sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.atlas-metric {
+    font-family: 'Barlow Condensed', 'Manrope Variable', sans-serif;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.atlas-uppercase {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}

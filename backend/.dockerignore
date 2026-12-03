@@ -1,0 +1,45 @@
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+.venv/
+venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Database & runtime data
+*.sqlite3
+*.sqlite3-*
+*.fit
+*.fit.gz
+data/
+backups/
+.cache/
+.locks/
+media/
+staticfiles/
+
+# Git
+.git/
+.gitignore
+
+# IDE & operating system
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+logs/

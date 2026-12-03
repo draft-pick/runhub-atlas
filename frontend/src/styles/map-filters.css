@@ -1,0 +1,165 @@
+/* ============================================================
+   RUNHUB ATLAS — MAP FILTERS
+   ============================================================ */
+
+.atlas-map-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    width: 100%;
+    padding: 20px;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 20px;
+
+    box-shadow: 0 12px 40px rgb(0 0 0 / 15%);
+}
+
+
+/* Header */
+
+.atlas-map-filters__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.atlas-map-filters__header h3 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--atlas-text);
+}
+
+.atlas-map-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.atlas-map-filters__actions .ant-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+}
+
+
+/* Content */
+
+.atlas-map-filters__content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.atlas-map-filters__group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.atlas-map-filters__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--atlas-text-secondary);
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+
+/* Status switches */
+
+.atlas-map-filters__statuses {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.atlas-map-filters__status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    height: 48px;
+    padding: 0;
+
+    color: var(--atlas-text-secondary);
+    background: var(--atlas-background);
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    transition:
+        color 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.atlas-map-filters__status--active {
+    color: var(--status-color);
+
+    background: color-mix(in srgb,
+            var(--status-color) 12%,
+            var(--atlas-surface));
+
+    border-color: color-mix(in srgb,
+            var(--status-color) 55%,
+            transparent);
+}
+
+@media (hover: hover) {
+    .atlas-map-filters__status:hover {
+        color: var(--status-color);
+        border-color: var(--status-color);
+
+        box-shadow: 0 0 12px color-mix(in srgb,
+                var(--status-color) 15%,
+                transparent);
+    }
+}
+
+
+/* Loading */
+
+.atlas-map-filters__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 180px;
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-map-filters {
+        padding: 16px;
+        gap: 16px;
+        border-radius: 24px;
+    }
+
+    .atlas-map-filters__status {
+        height: 52px;
+    }
+}
+
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-map-filters__status {
+        transition: none;
+    }
+}

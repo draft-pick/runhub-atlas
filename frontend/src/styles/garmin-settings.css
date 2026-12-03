@@ -1,0 +1,526 @@
+.atlas-garmin-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding: 24px;
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 20px;
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.atlas-garmin-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.atlas-garmin-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: color-mix(in srgb,
+            var(--atlas-primary) 12%,
+            transparent);
+    color: var(--atlas-primary);
+    font-size: 26px;
+}
+
+.atlas-garmin-heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.atlas-garmin-heading h2 {
+    margin: 0;
+    color: var(--atlas-text);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.atlas-garmin-heading>span {
+    color: var(--atlas-text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.atlas-garmin-connection-indicator {
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--atlas-text-secondary);
+}
+
+.atlas-garmin-connection-indicator.is-connected {
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgb(34 197 94 / 12%);
+}
+
+
+/* ============================================================
+   CONNECTION
+   ============================================================ */
+
+.atlas-garmin-connection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--atlas-border);
+    font-size: 13px;
+}
+
+.atlas-garmin-connection>span {
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-garmin-connection>strong {
+    color: var(--atlas-text);
+    font-weight: 700;
+    text-align: right;
+}
+
+.atlas-garmin-connection>strong.is-connected {
+    color: #22c55e;
+}
+
+
+/* ============================================================
+   API KEY
+   ============================================================ */
+
+.atlas-garmin-key {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 18px;
+    background: var(--atlas-background);
+    border: 1px solid var(--atlas-border);
+    border-radius: 14px;
+}
+
+.atlas-garmin-key-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--atlas-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.atlas-garmin-key-header>svg {
+    color: var(--atlas-text-secondary);
+    font-size: 17px;
+}
+
+.atlas-garmin-key-status {
+    margin-left: auto;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.atlas-garmin-key-status.is-neutral {
+    background: rgb(148 163 184 / 12%);
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-garmin-key-status.is-success {
+    background: rgb(34 197 94 / 12%);
+    color: #15803d;
+}
+
+.atlas-garmin-key-status.is-danger {
+    background: rgb(239 68 68 / 12%);
+    color: #dc2626;
+}
+
+.atlas-garmin-key-status.is-warning {
+    background: rgb(245 158 11 / 12%);
+    color: #b45309;
+}
+
+[data-theme='dark'] .atlas-garmin-key-status.is-success {
+    color: #4ade80;
+}
+
+[data-theme='dark'] .atlas-garmin-key-status.is-danger {
+    color: #f87171;
+}
+
+[data-theme='dark'] .atlas-garmin-key-status.is-warning {
+    color: #fbbf24;
+}
+
+.atlas-garmin-key-value {
+    overflow: hidden;
+    color: var(--atlas-text);
+    font-family: monospace;
+    font-size: 18px;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+
+/* ============================================================
+   DETAILS
+   ============================================================ */
+
+.atlas-garmin-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.atlas-garmin-detail {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.atlas-garmin-detail>span {
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-garmin-detail>strong {
+    color: var(--atlas-text);
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+
+.atlas-garmin-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.atlas-garmin-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 76px;
+    padding: 12px 6px;
+    background: transparent;
+    border: 1px solid var(--atlas-border);
+    border-radius: 12px;
+    color: var(--atlas-text);
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.atlas-garmin-action>svg {
+    flex-shrink: 0;
+    font-size: 21px;
+}
+
+.atlas-garmin-action>span {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.atlas-garmin-action:not(:disabled):hover {
+    background: color-mix(in srgb,
+            var(--atlas-primary) 8%,
+            transparent);
+    border-color: var(--atlas-primary);
+    color: var(--atlas-primary);
+}
+
+.atlas-garmin-action:not(:disabled):active {
+    transform: scale(0.96);
+}
+
+.atlas-garmin-action.is-danger {
+    color: #ef4444;
+}
+
+.atlas-garmin-action.is-danger:not(:disabled):hover {
+    background: rgb(239 68 68 / 8%);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.atlas-garmin-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.atlas-garmin-action:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 3px;
+}
+
+
+/* ============================================================
+   KEY FORM
+   ============================================================ */
+
+.atlas-garmin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.atlas-garmin-form .ant-form-item {
+    margin-bottom: 0;
+}
+
+.atlas-garmin-form .ant-form-item-label>label {
+    color: var(--atlas-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.atlas-garmin-form .ant-input-affix-wrapper {
+    min-height: 48px;
+    border-radius: 12px;
+}
+
+.atlas-garmin-form .ant-input-prefix {
+    margin-inline-end: 10px;
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-garmin-help {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    color: var(--atlas-primary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.atlas-garmin-help>svg {
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+.atlas-garmin-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.atlas-garmin-form-actions .ant-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+
+/* ============================================================
+   SYNCHRONIZATION
+   ============================================================ */
+
+.atlas-garmin-sync {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--atlas-border);
+}
+
+.atlas-garmin-sync-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.atlas-garmin-sync-header>div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.atlas-garmin-sync-header strong {
+    color: var(--atlas-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.atlas-garmin-sync-header span {
+    color: var(--atlas-text-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.atlas-garmin-sync-header .ant-switch {
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   LOADING & ERRORS
+   ============================================================ */
+
+.atlas-garmin-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+}
+
+.atlas-garmin-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.atlas-garmin-error .ant-alert {
+    flex: 1;
+    min-width: 0;
+}
+
+.atlas-garmin-settings .ant-alert {
+    border-radius: 12px;
+}
+
+.atlas-garmin-action .is-spinning {
+    animation: atlas-garmin-spin 900ms linear infinite;
+}
+
+@keyframes atlas-garmin-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
+    .atlas-garmin-settings {
+        gap: 18px;
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .atlas-garmin-header {
+        gap: 12px;
+    }
+
+    .atlas-garmin-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        font-size: 23px;
+    }
+
+    .atlas-garmin-heading h2 {
+        font-size: 16px;
+    }
+
+    .atlas-garmin-key {
+        gap: 14px;
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .atlas-garmin-actions {
+        gap: 8px;
+    }
+
+    .atlas-garmin-action {
+        min-height: 72px;
+    }
+
+    .atlas-garmin-form-actions .ant-btn {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+@media (max-width: 359px) {
+    .atlas-garmin-settings {
+        padding: 14px;
+    }
+
+    .atlas-garmin-key {
+        padding: 12px;
+    }
+
+    .atlas-garmin-key-value {
+        font-size: 15px;
+        letter-spacing: 2px;
+    }
+
+    .atlas-garmin-detail {
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .atlas-garmin-action>span {
+        font-size: 10px;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-garmin-action {
+        transition: none;
+    }
+
+    .atlas-garmin-action .is-spinning {
+        animation: none;
+    }
+
+    .atlas-garmin-action:not(:disabled):active {
+        transform: none;
+    }
+}

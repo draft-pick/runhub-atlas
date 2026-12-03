@@ -1,0 +1,54 @@
+/* RUNHUB ATLAS — DURATION INPUT */
+
+.atlas-duration-input {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+
+    width: 100%;
+}
+
+.atlas-duration-input__field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.atlas-duration-input__field .ant-input-number {
+    width: 100%;
+    border-radius: 10px;
+}
+
+.atlas-duration-input__field .ant-input-number-input {
+    height: 48px;
+    padding: 0 8px;
+
+    font-family: var(--atlas-heading-font-family);
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    text-align: center;
+}
+
+.atlas-duration-input__label {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    color: var(--atlas-text-secondary);
+}
+
+@media (max-width: 767px) {
+    .atlas-duration-input {
+        gap: 8px;
+    }
+
+    .atlas-duration-input__field .ant-input-number-input {
+        height: 44px;
+        font-size: 26px;
+    }
+}

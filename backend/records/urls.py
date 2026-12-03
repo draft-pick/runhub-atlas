@@ -1,0 +1,65 @@
+
+from django.urls import path
+
+from .views import (
+    GarminSyncStateView,
+    GarminConnectView,
+    GarminVerifyView,
+    GarminDisconnectView,
+    GarminSettingsView,
+    PersonalRecordListView,
+    PublicPersonalRecordListView,
+    RecordDistanceListView,
+)
+
+
+app_name = "records"
+
+
+urlpatterns = [
+    # Personal records
+    path(
+        "",
+        PersonalRecordListView.as_view(),
+        name="personal-records",
+    ),
+    path(
+        "distances/",
+        RecordDistanceListView.as_view(),
+        name="record-distances",
+    ),
+
+    # Garmin integration
+    path(
+        "garmin/status/",
+        GarminSyncStateView.as_view(),
+        name="garmin-sync-status",
+    ),
+    path(
+        "garmin/connect/",
+        GarminConnectView.as_view(),
+        name="garmin-connect",
+    ),
+    path(
+        "garmin/verify/",
+        GarminVerifyView.as_view(),
+        name="garmin-verify",
+    ),
+    path(
+        "garmin/disconnect/",
+        GarminDisconnectView.as_view(),
+        name="garmin-disconnect",
+    ),
+    path(
+        "garmin/settings/",
+        GarminSettingsView.as_view(),
+        name="garmin-settings",
+    ),
+
+    # Public records
+    path(
+        "public/<str:username>/",
+        PublicPersonalRecordListView.as_view(),
+        name="public-records",
+    ),
+]

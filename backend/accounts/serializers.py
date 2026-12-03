@@ -1,0 +1,111 @@
+
+from rest_framework import serializers
+
+from .models import AthleteProfile, User
+
+
+class AthleteProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AthleteProfile
+        fields = (
+            "bio",
+            "is_public",
+            "show_past_races",
+            "show_future_races",
+            "show_records",
+            "show_statistics",
+            "onboarding_completed",
+        )
+        read_only_fields = (
+            "onboarding_completed",
+        )
+
+
+class UserSerializer(serializers.ModelSerializer):
+    athlete_profile = AthleteProfileSerializer(read_only=True)
+
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "is_staff",
+            "athlete_profile",
+        )
+        read_only_fields = fields
+
+
+class UserUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            "first_name",
+            "last_name",
+            "email",
+        )
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+    new_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+    confirm_password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+    )
+
+    def validate(self, attrs):
+        from django.contrib.auth.password_validation import validate_password
+
+        user = self.context["request"].user
+
+        if not user.check_password(attrs["current_password"]):
+            raise serializers.ValidationError({
+                "current_password": "Неверный текущий пароль."
+            })
+
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError({
+                "confirm_password": "Пароли не совпадают."
+            })
+
+        validate_password(attrs["new_password"], user=user)
+
+        return attrs
+
+
+class PublicAthleteSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(
+        source="user.username",
+        read_only=True,
+    )
+    first_name = serializers.CharField(
+        source="user.first_name",
+        read_only=True,
+    )
+    last_name = serializers.CharField(
+        source="user.last_name",
+        read_only=True,
+    )
+
+    class Meta:
+        model = AthleteProfile
+        fields = (
+            "username",
+            "first_name",
+            "last_name",
+            "bio",
+            "show_past_races",
+            "show_future_races",
+            "show_records",
+            "show_statistics",
+        )
+        read_only_fields = fields

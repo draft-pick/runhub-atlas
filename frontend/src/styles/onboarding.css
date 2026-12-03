@@ -1,0 +1,327 @@
+/* ========================================================
+   RUNHUB ATLAS — ONBOARDING
+   ======================================================== */
+
+.atlas-onboarding-page {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-height: 100dvh;
+
+    color: var(--atlas-text);
+    background: var(--atlas-background);
+}
+
+/* Header */
+
+.atlas-onboarding-page__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    width: 100%;
+    padding: 24px 32px;
+}
+
+.atlas-onboarding-page__controls {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+/* Content */
+
+.atlas-onboarding-page__content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+
+    padding: 32px 24px 64px;
+}
+
+/* Card */
+
+.atlas-onboarding-page__card {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    width: 100%;
+    max-width: 440px;
+    padding: 32px;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 24px;
+}
+
+/* Introduction */
+
+.atlas-onboarding-page__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+
+    text-align: center;
+}
+
+.atlas-onboarding-page__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 80px;
+    height: 80px;
+    margin-bottom: 8px;
+
+    color: var(--atlas-primary);
+
+    background: color-mix(in srgb,
+            var(--atlas-primary) 8%,
+            transparent);
+
+    border: 1px solid color-mix(in srgb,
+            var(--atlas-primary) 20%,
+            transparent);
+
+    border-radius: 24px;
+}
+
+.atlas-onboarding-page__eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+
+    color: var(--atlas-primary);
+}
+
+.atlas-onboarding-page__intro h1 {
+    margin: 0;
+
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+
+    color: var(--atlas-text);
+}
+
+.atlas-onboarding-page__intro p {
+    max-width: 320px;
+    margin: 0;
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.7;
+
+    color: var(--atlas-text-secondary);
+}
+
+/* Form */
+
+.atlas-onboarding-page__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+.atlas-onboarding-page__form .ant-form-item {
+    margin-bottom: 0;
+}
+
+.atlas-onboarding-page__form .ant-form-item-label>label {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-onboarding-page__form .ant-input-affix-wrapper {
+    min-height: 48px;
+    padding: 10px 14px;
+
+    background: var(--atlas-background);
+    border: 1px solid var(--atlas-border);
+    border-radius: 12px;
+}
+
+.atlas-onboarding-page__form .ant-input-prefix {
+    margin-inline-end: 10px;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-onboarding-page__form .ant-input-affix-wrapper:focus-within {
+    border-color: var(--atlas-primary);
+}
+
+.atlas-onboarding-page__form .ant-alert {
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* Documentation link */
+
+.atlas-onboarding-page__help {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    color: var(--atlas-primary);
+    text-decoration: none;
+}
+
+.atlas-onboarding-page__help svg {
+    flex-shrink: 0;
+}
+
+/* Actions */
+
+.atlas-onboarding-page__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-top: 8px;
+}
+
+.atlas-onboarding-page__actions .ant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 48px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    border-radius: 12px;
+}
+
+.atlas-onboarding-page__actions .ant-btn-text {
+    color: var(--atlas-text-secondary);
+}
+
+/* Security information */
+
+.atlas-onboarding-page__security {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding-top: 20px;
+
+    border-top: 1px solid var(--atlas-border);
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-onboarding-page__security svg {
+    flex-shrink: 0;
+
+    color: var(--atlas-primary);
+}
+
+/* Hover */
+
+@media (hover: hover) {
+    .atlas-onboarding-page__help:hover {
+        color: var(--atlas-primary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .atlas-onboarding-page__actions .ant-btn-text:not(:disabled):hover {
+        color: var(--atlas-text);
+
+        background: color-mix(in srgb,
+                var(--atlas-text) 5%,
+                transparent);
+    }
+}
+
+/* Accessibility */
+
+.atlas-onboarding-page__help:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-onboarding-page__header {
+        gap: 12px;
+
+        padding:
+            calc(16px + env(safe-area-inset-top)) 16px 16px;
+    }
+
+    .atlas-onboarding-page__controls {
+        gap: 8px;
+    }
+
+    .atlas-onboarding-page__content {
+        padding:
+            24px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .atlas-onboarding-page__card {
+        gap: 24px;
+
+        padding: 24px 20px;
+
+        border-radius: 20px;
+    }
+
+    .atlas-onboarding-page__icon {
+        width: 72px;
+        height: 72px;
+
+        border-radius: 20px;
+    }
+
+    .atlas-onboarding-page__intro h1 {
+        font-size: 24px;
+    }
+
+    .atlas-onboarding-page__intro p {
+        font-size: 12px;
+    }
+
+    .atlas-onboarding-page__actions .ant-btn {
+        min-height: 50px;
+    }
+}
+
+/* Small mobile screens */
+
+@media (max-width: 359px) {
+    .atlas-onboarding-page__header {
+        flex-wrap: wrap;
+    }
+
+    .atlas-onboarding-page__card {
+        padding: 20px 16px;
+    }
+}

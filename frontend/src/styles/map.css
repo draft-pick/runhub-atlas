@@ -1,0 +1,842 @@
+/* ============================================================
+   RUNHUB ATLAS — MAP PAGE
+   ============================================================ */
+
+.atlas-map-page {
+    position: relative;
+
+    width: 100%;
+    height: 100dvh;
+
+    overflow: hidden;
+
+    background: var(--atlas-background);
+}
+
+
+/* Map canvas */
+
+.atlas-map-page__canvas {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
+    .atlas-map-page {
+        height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px));
+    }
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — RACE MARKERS
+   ============================================================ */
+
+.atlas-race-marker {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    transition: transform 150ms ease;
+}
+
+
+/* Marker body */
+
+.atlas-race-marker__body {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    color: var(--marker-color);
+    background: var(--atlas-surface);
+
+    border: 3px solid var(--marker-color);
+    border-radius: 50%;
+
+    box-shadow: 0 3px 12px rgb(0 0 0 / 25%);
+}
+
+
+/* Marker pointer */
+
+.atlas-race-marker__pointer {
+    width: 14px;
+    height: 12px;
+
+    margin-top: -2px;
+
+    background: var(--marker-color);
+
+    clip-path: polygon(0 0,
+            100% 0,
+            50% 100%);
+}
+
+
+/* Interaction */
+
+@media (hover: hover) {
+    .atlas-race-marker:hover {
+        transform: translateY(-4px) scale(1.08);
+    }
+}
+
+.atlas-race-marker:active {
+    transform: scale(0.95);
+}
+
+.atlas-race-marker:focus-visible {
+    outline: 2px solid var(--marker-color);
+    outline-offset: 4px;
+    border-radius: 24px;
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — RACE CARD
+   ============================================================ */
+
+.atlas-race-card {
+    width: 100%;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 20px;
+
+    box-shadow: 0 8px 32px rgb(0 0 0 / 15%);
+}
+
+
+/* Race icon */
+
+.atlas-race-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 48px;
+    height: 48px;
+
+    color: var(--race-color);
+
+    background: color-mix(in srgb,
+            var(--race-color) 12%,
+            transparent);
+
+    border-radius: 12px;
+}
+
+
+/* Race status */
+
+.atlas-race-card__status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 12px;
+
+    color: var(--race-color);
+
+    background: color-mix(in srgb,
+            var(--race-color) 12%,
+            transparent);
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* Race distance */
+
+.atlas-race-card__distance {
+    color: var(--atlas-primary);
+
+    font-family: var(--atlas-heading-font-family);
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — RACE CARD OVERLAY
+   ============================================================ */
+
+.atlas-map-page__race-card {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 10;
+
+    width: 360px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 32px);
+
+    overflow-y: auto;
+
+    animation: atlas-card-appear 200ms ease-out;
+}
+
+
+/* Card animation */
+
+@keyframes atlas-card-appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-map-page__race-card {
+        top: auto;
+        right: 12px;
+        bottom: 32px;
+        left: 12px;
+
+        width: auto;
+        max-width: none;
+        max-height: calc(100% - 44px);
+    }
+}
+
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-map-page__race-card {
+        animation: none;
+    }
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — MAP BACKDROP
+   ============================================================ */
+
+.atlas-map-page__backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0;
+    border: none;
+
+    background: rgb(0 0 0 / 15%);
+
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+
+    cursor: default;
+
+    animation: atlas-backdrop-appear 200ms ease-out;
+}
+
+@keyframes atlas-backdrop-appear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-map-page__backdrop {
+        animation: none;
+    }
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — MAP LOADING & ERROR
+   ============================================================ */
+
+.atlas-map-page__loading {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    pointer-events: none;
+}
+
+.atlas-map-page__loading .atlas-loader {
+    min-width: 160px;
+    padding: 24px;
+
+    background: color-mix(in srgb,
+            var(--atlas-surface) 85%,
+            transparent);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 24px;
+
+    box-shadow: 0 8px 32px rgb(0 0 0 / 12%);
+}
+
+.atlas-map-page__error {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 8;
+
+    width: 360px;
+    max-width: calc(100% - 32px);
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — MAP FILTER CONTROLS
+   ============================================================ */
+
+.atlas-map-page__filter-button {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 7;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    padding: 0;
+
+    color: var(--atlas-text-secondary);
+    background: var(--atlas-surface);
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 14px;
+
+    box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+
+    cursor: pointer;
+
+    transition:
+        color 180ms ease,
+        border-color 180ms ease,
+        background-color 180ms ease;
+}
+
+.atlas-map-page__filter-button--active {
+    color: var(--atlas-primary);
+    border-color: var(--atlas-primary);
+}
+
+@media (hover: hover) {
+    .atlas-map-page__filter-button:hover {
+        color: var(--atlas-primary);
+        border-color: var(--atlas-primary);
+    }
+}
+
+
+/* Active filters counter */
+
+.atlas-map-page__filter-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+
+    color: #ffffff;
+    background: var(--atlas-primary);
+
+    border: 2px solid var(--atlas-surface);
+    border-radius: 999px;
+
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+
+    pointer-events: none;
+}
+
+[data-theme="dark"] .atlas-map-page__filter-count {
+    color: #101418;
+}
+
+
+/* Filters panel */
+
+.atlas-map-page__filters {
+    position: absolute;
+    top: 76px;
+    left: 16px;
+    z-index: 8;
+
+    width: 340px;
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 92px);
+
+    overflow-y: auto;
+
+    transform-origin: top left;
+}
+
+
+/* Error position */
+
+.atlas-map-page__error {
+    top: 16px;
+    left: 76px;
+
+    max-width: calc(100% - 140px);
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-map-page__filter-button {
+        top: 12px;
+        left: 12px;
+
+        width: 48px;
+        height: 48px;
+    }
+
+    .atlas-map-page__filters {
+        top: auto;
+        right: 12px;
+        bottom: 32px;
+        left: 12px;
+
+        width: auto;
+        max-width: none;
+        max-height: calc(100% - 108px);
+
+        transform-origin: bottom center;
+    }
+
+    .atlas-map-page__error {
+        top: 12px;
+        left: 72px;
+
+        max-width: calc(100% - 124px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-map-page__filter-button {
+        transition: none;
+    }
+}
+
+
+
+/* ============================================================
+   RUNHUB ATLAS — MAP CONTAINER
+   ============================================================ */
+
+.atlas-map-page {
+    width: calc(100% - 32px);
+    height: calc(100dvh - 32px);
+
+    margin: 16px;
+
+    background: var(--atlas-surface);
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 24px;
+
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.atlas-map-page__canvas {
+    border-radius: inherit;
+    overflow: hidden;
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-map-page {
+        width: calc(100% - 24px);
+
+        height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px) - 24px);
+
+        margin: 12px;
+        border-radius: 20px;
+    }
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — CLUSTER MARKERS
+   ============================================================ */
+
+.atlas-cluster-marker {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: var(--cluster-size);
+    height: var(--cluster-size);
+
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+
+    background: transparent;
+    color: var(--atlas-primary);
+
+    cursor: pointer;
+    isolation: isolate;
+}
+
+.atlas-cluster-marker__ring {
+    position: absolute;
+    inset: 0;
+
+    border: 1px solid color-mix(in srgb,
+            var(--atlas-primary) 45%,
+            transparent);
+
+    border-radius: 50%;
+
+    background: color-mix(in srgb,
+            var(--atlas-primary) 12%,
+            transparent);
+
+    box-shadow: 0 0 0 6px color-mix(in srgb,
+            var(--atlas-primary) 8%,
+            transparent);
+
+    pointer-events: none;
+}
+
+.atlas-cluster-marker__body {
+    position: absolute;
+    inset: 7px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 2px solid var(--atlas-primary);
+    border-radius: 50%;
+
+    background: var(--atlas-surface);
+
+    box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+
+    transition: box-shadow 180ms ease;
+}
+
+.atlas-cluster-marker__count {
+    font-family: var(--atlas-heading-font-family);
+    font-size: calc(var(--cluster-size) * 0.46);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    color: var(--atlas-primary);
+
+    user-select: none;
+}
+
+.atlas-cluster-marker:hover .atlas-cluster-marker__body {
+    box-shadow: 0 0 20px color-mix(in srgb,
+            var(--atlas-primary) 35%,
+            transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-cluster-marker__body {
+        transition: none;
+    }
+}
+
+
+/* ============================================================
+   RUNHUB ATLAS — CLUSTER CARD
+   ============================================================ */
+
+.atlas-cluster-card {
+    width: 100%;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 20px;
+
+    box-shadow: 0 12px 40px rgb(0 0 0 / 15%);
+}
+
+.atlas-cluster-card .ant-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 20px;
+}
+
+
+/* Header */
+
+.atlas-cluster-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.atlas-cluster-card__heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--atlas-primary);
+}
+
+.atlas-cluster-card__heading h3 {
+    font-size: 18px;
+    font-weight: 800;
+
+    color: var(--atlas-text);
+}
+
+.atlas-cluster-card__count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+
+    border-radius: 8px;
+
+    background: color-mix(in srgb,
+            var(--atlas-primary) 12%,
+            transparent);
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+
+/* List */
+
+.atlas-cluster-card__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    max-height: min(440px, 50dvh);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+}
+
+
+/* Race item */
+
+.atlas-cluster-card__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    flex-shrink: 0;
+
+    width: 100%;
+    padding: 12px;
+
+    background: var(--atlas-background);
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+}
+
+.atlas-cluster-card__item:hover {
+    background: var(--atlas-surface-hover);
+    border-color: var(--atlas-border);
+}
+
+.atlas-cluster-card__item:active {
+    transform: scale(0.98);
+}
+
+
+/* Race icon */
+
+.atlas-cluster-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 12px;
+
+    background: color-mix(in srgb,
+            var(--race-color) 12%,
+            transparent);
+
+    color: var(--race-color);
+}
+
+
+/* Race information */
+
+.atlas-cluster-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.atlas-cluster-card__name {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+
+    color: var(--atlas-text);
+
+    overflow-wrap: anywhere;
+}
+
+.atlas-cluster-card__details {
+    font-size: 12px;
+    font-weight: 600;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-cluster-card__athlete {
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--atlas-text-secondary);
+
+    overflow-wrap: anywhere;
+}
+
+.atlas-cluster-card__arrow {
+    flex-shrink: 0;
+
+    color: var(--atlas-text-secondary);
+
+    transition:
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.atlas-cluster-card__item:hover .atlas-cluster-card__arrow {
+    color: var(--atlas-primary);
+    transform: translateX(3px);
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-cluster-card {
+        border-radius: 24px;
+    }
+
+    .atlas-cluster-card .ant-card-body {
+        padding: 16px;
+    }
+
+    .atlas-cluster-card__list {
+        max-height: min(400px, 45dvh);
+    }
+
+    .atlas-cluster-card__item {
+        padding: 12px;
+    }
+}
+
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .atlas-cluster-card__item,
+    .atlas-cluster-card__arrow {
+        transition: none;
+    }
+
+    .atlas-cluster-card__item:active,
+    .atlas-cluster-card__item:hover .atlas-cluster-card__arrow {
+        transform: none;
+    }
+}

@@ -1,0 +1,158 @@
+
+/* RUNHUB ATLAS — RACE PARTICIPATION CARD */
+
+.atlas-participation-card {
+    height: 100%;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 14px;
+
+    transition: border-color 180ms ease;
+}
+
+.atlas-participation-card:hover {
+    border-color: color-mix(
+        in srgb,
+        var(--race-color) 35%,
+        var(--atlas-border)
+    );
+}
+
+.atlas-participation-card .ant-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    height: 100%;
+    padding: 16px;
+}
+
+
+/* Header */
+
+.atlas-participation-card__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.atlas-participation-card__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+
+    color: var(--race-color);
+}
+
+.atlas-participation-card__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.atlas-participation-card__name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    color: var(--atlas-text);
+
+    overflow-wrap: anywhere;
+}
+
+.atlas-participation-card__location {
+    font-size: 12px;
+    font-weight: 500;
+
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-participation-card__header .ant-btn {
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+
+    color: var(--atlas-text-secondary);
+}
+
+
+/* Metrics */
+
+.atlas-participation-card__metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+
+    margin-top: auto;
+}
+
+.atlas-participation-card__metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.atlas-participation-card__metric-value {
+    font-family: var(--atlas-heading-font-family);
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    color: var(--atlas-text);
+}
+
+.atlas-participation-card__metric-value--accent {
+    color: var(--race-color);
+}
+
+.atlas-participation-card__metric-label {
+    font-size: 11px;
+    font-weight: 500;
+
+    color: var(--atlas-text-secondary);
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-participation-card .ant-card-body {
+        gap: 14px;
+        padding: 14px;
+    }
+
+    .atlas-participation-card__header {
+        gap: 10px;
+    }
+
+    .atlas-participation-card__name {
+        font-size: 14px;
+    }
+
+    .atlas-participation-card__metric-value {
+        font-size: 26px;
+    }
+
+    .atlas-participation-card__metrics {
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-participation-card {
+        transition: none;
+    }
+}
