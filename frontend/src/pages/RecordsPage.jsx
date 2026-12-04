@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Alert, Button } from 'antd';
 import { FiRefreshCw } from 'react-icons/fi';
@@ -11,6 +10,7 @@ import useMinimumLoading from '@/hooks/useMinimumLoading';
 import AtlasLoader from '@/components/AtlasLoader';
 import RecordHeroSlider from '@/components/RecordHeroSlider';
 import RecordListItem from '@/components/RecordListItem';
+import GarminSyncProgress from '@/components/GarminSyncProgress';
 
 import '@/styles/records.css';
 
@@ -33,7 +33,6 @@ export default function RecordsPage() {
 
     const [selectedDistance, setSelectedDistance] =
         useState('10km');
-
 
     const selectedIndex = achievedRecords.findIndex(
         (item) => item.id === selectedDistance,
@@ -86,6 +85,9 @@ export default function RecordsPage() {
                 />
 
             </header>
+
+
+            <GarminSyncProgress variant="default" />
 
 
             {isLoading || showLoader ? (

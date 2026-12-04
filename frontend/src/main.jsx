@@ -1,4 +1,3 @@
-
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -12,6 +11,7 @@ import '@/config/i18n';
 
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { GarminSyncProvider } from '@/contexts/GarminSyncContext';
 
 import App from '@/App.jsx';
 
@@ -20,7 +20,9 @@ createRoot(document.getElementById('root')).render(
         <BrowserRouter>
             <ThemeProvider>
                 <AuthProvider>
-                    <App />
+                    <GarminSyncProvider>
+                        <App />
+                    </GarminSyncProvider>
                 </AuthProvider>
             </ThemeProvider>
         </BrowserRouter>

@@ -1,4 +1,3 @@
-
 from django.utils import timezone
 
 from rest_framework import serializers
@@ -105,6 +104,25 @@ class GarminSyncStateSerializer(serializers.ModelSerializer):
         serializers.SerializerMethodField()
     )
 
+    # --------------------------------------------------------
+    # SYNC PROGRESS
+    # --------------------------------------------------------
+
+    sync_stage_label = serializers.CharField(
+        source="get_sync_stage_display",
+        read_only=True,
+    )
+
+    sync_progress_percent = serializers.IntegerField(
+        read_only=True,
+        allow_null=True,
+    )
+
+    activities_remaining = serializers.IntegerField(
+        read_only=True,
+        allow_null=True,
+    )
+
     class Meta:
         model = GarminSyncState
 
@@ -112,22 +130,41 @@ class GarminSyncStateSerializer(serializers.ModelSerializer):
             "is_connected",
             "sync_enabled",
             "initial_sync_completed",
+
+            # Sync status
             "status",
             "status_label",
             "last_sync_mode",
             "last_sync_started_at",
             "last_sync_finished_at",
             "last_successful_sync_at",
+
+            # API Key
             "key_status",
             "key_status_label",
             "key_checked_at",
             "key_expires_at",
             "key_expired",
+
+            # Sync progress
+            "sync_stage",
+            "sync_stage_label",
+            "sync_progress_percent",
+            "sync_progress_updated_at",
+
+            # Current sync counters
+            "activities_total",
             "activities_checked",
+            "activities_completed",
             "activities_processed",
-            "processed_activities_count",
+            "activities_skipped",
+            "activities_remaining",
             "records_updated",
             "errors_count",
+
+            # Total processed activities
+            "processed_activities_count",
+
             "updated_at",
         )
 

@@ -1,0 +1,392 @@
+/* ============================================================
+   GARMIN SYNC PROGRESS
+   ============================================================ */
+
+.atlas-sync-progress {
+    --sync-color: var(--atlas-primary);
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+
+    color: var(--atlas-text);
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 16px;
+}
+
+.atlas-sync-progress--failed {
+    --sync-color: var(--atlas-error);
+}
+
+.atlas-sync-progress--completed {
+    --sync-color: var(--atlas-success);
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.atlas-sync-progress__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.atlas-sync-progress__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    color: var(--sync-color);
+    background: color-mix(in srgb,
+            var(--sync-color) 12%,
+            transparent);
+
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.atlas-sync-progress__icon--spinning svg {
+    animation: atlas-sync-spin 2s linear infinite;
+}
+
+.atlas-sync-progress__heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+
+    min-width: 0;
+}
+
+.atlas-sync-progress__title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.atlas-sync-progress__stage {
+    color: var(--atlas-textSecondary);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.atlas-sync-progress__percent {
+    flex-shrink: 0;
+
+    color: var(--sync-color);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+
+.atlas-sync-progress .ant-progress {
+    display: block;
+    margin: 0;
+    line-height: 1;
+}
+
+.atlas-sync-progress__indeterminate {
+    position: relative;
+
+    width: 100%;
+    height: 8px;
+
+    overflow: hidden;
+
+    background: var(--atlas-border);
+    border-radius: 999px;
+}
+
+.atlas-sync-progress__indeterminate-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 35%;
+    height: 100%;
+
+    background: var(--sync-color);
+    border-radius: inherit;
+
+    animation: atlas-sync-indeterminate 1.8s ease-in-out infinite;
+}
+
+
+/* ============================================================
+   COUNTERS
+   ============================================================ */
+
+.atlas-sync-progress__counters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+
+    color: var(--atlas-textSecondary);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.atlas-sync-progress__description {
+    color: var(--atlas-textSecondary);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ============================================================
+   DETAILED METRICS
+   ============================================================ */
+
+.atlas-sync-progress__metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    margin-top: 4px;
+}
+
+.atlas-sync-progress__metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+
+    min-width: 0;
+    min-height: 76px;
+    padding: 12px;
+
+    background: var(--atlas-background);
+    border-radius: 10px;
+}
+
+.atlas-sync-progress__metric-label {
+    color: var(--atlas-textSecondary);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.atlas-sync-progress__metric-value {
+    color: var(--atlas-text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+
+/* ============================================================
+   ERRORS
+   ============================================================ */
+
+.atlas-sync-progress__errors {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 12px;
+
+    color: var(--atlas-error);
+    background: color-mix(in srgb,
+            var(--atlas-error) 8%,
+            transparent);
+
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.atlas-sync-progress__errors svg {
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.atlas-sync-progress__errors strong {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   BACKGROUND SYNC NOTICE
+   ============================================================ */
+
+.atlas-sync-progress__notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    padding: 12px;
+
+    color: var(--atlas-textSecondary);
+    background: var(--atlas-background);
+
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.atlas-sync-progress__notice svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 15px;
+}
+
+
+/* ============================================================
+   COMPACT VARIANT
+   ============================================================ */
+
+.atlas-sync-progress--compact {
+    gap: 8px;
+
+    max-width: 340px;
+    padding: 12px;
+
+    background: color-mix(in srgb,
+            var(--atlas-surface) 94%,
+            transparent);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    border-radius: 12px;
+
+    box-shadow: 0 4px 20px rgb(0 0 0 / 8%);
+}
+
+.atlas-sync-progress--compact .atlas-sync-progress__header {
+    gap: 8px;
+}
+
+.atlas-sync-progress--compact .atlas-sync-progress__icon {
+    width: 32px;
+    height: 32px;
+
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.atlas-sync-progress--compact .atlas-sync-progress__title {
+    font-size: 12px;
+}
+
+.atlas-sync-progress--compact .atlas-sync-progress__stage {
+    font-size: 10px;
+}
+
+.atlas-sync-progress--compact .atlas-sync-progress__percent {
+    font-size: 26px;
+}
+
+.atlas-sync-progress--compact .atlas-sync-progress__counters {
+    font-size: 11px;
+}
+
+.atlas-sync-progress--compact .atlas-sync-progress__indeterminate {
+    height: 5px;
+}
+
+
+/* ============================================================
+   DETAILED VARIANT
+   ============================================================ */
+
+.atlas-sync-progress--detailed {
+    gap: 16px;
+}
+
+.atlas-sync-progress--detailed .atlas-sync-progress__percent {
+    font-size: 40px;
+}
+
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+
+@keyframes atlas-sync-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes atlas-sync-indeterminate {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(300%);
+    }
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (min-width: 768px) {
+    .atlas-sync-progress__metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .atlas-sync-progress {
+        padding: 16px;
+    }
+
+    .atlas-sync-progress__percent {
+        font-size: 32px;
+    }
+
+    .atlas-sync-progress--compact {
+        padding: 12px;
+    }
+
+    .atlas-sync-progress--compact .atlas-sync-progress__percent {
+        font-size: 26px;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-sync-progress__icon--spinning svg {
+        animation: none;
+    }
+
+    .atlas-sync-progress__indeterminate-bar {
+        animation: none;
+        left: 32.5%;
+    }
+}

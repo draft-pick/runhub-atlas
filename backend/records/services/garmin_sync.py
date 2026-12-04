@@ -121,6 +121,8 @@ class GarminSyncResult:
 
     activities_checked: int = 0
 
+    activities_completed: int = 0
+
     activities_processed: int = 0
 
     activities_skipped: int = 0
@@ -642,6 +644,11 @@ def start_sync(
 ):
 
     state.status = GarminSyncState.Status.SYNCING
+    state.sync_stage = GarminSyncState.SyncStage.AUTHENTICATING
+    state.activities_total = None
+    state.activities_completed = 0
+    state.activities_skipped = 0
+    state.sync_progress_updated_at = timezone.now()
 
     state.last_sync_mode = mode
 
@@ -662,6 +669,17 @@ def start_sync(
     state.save()
 
 
+def set_sync_stage(state: GarminSyncState, stage: str):
+    state.sync_stage = stage
+    state.sync_progress_updated_at = timezone.now()
+    state.save(update_fields=[
+        "sync_stage",
+        "activities_total",
+        "sync_progress_updated_at",
+        "updated_at",
+    ])
+
+
 def update_sync_progress(
     state: GarminSyncState,
     result: GarminSyncResult,
@@ -680,10 +698,16 @@ def update_sync_progress(
     )
 
     state.errors_count = result.errors_count
+    state.activities_completed = result.activities_completed
+    state.activities_skipped = result.activities_skipped
+    state.sync_progress_updated_at = timezone.now()
 
     state.save(
         update_fields=[
             "activities_checked",
+            "activities_completed",
+            "activities_skipped",
+            "sync_progress_updated_at",
             "activities_processed",
             "records_updated",
             "errors_count",
@@ -716,12 +740,16 @@ def finish_sync(
     )
 
     state.errors_count = result.errors_count
+    state.activities_completed = result.activities_completed
+    state.activities_skipped = result.activities_skipped
+    state.sync_progress_updated_at = timezone.now()
 
     state.last_error = error_message
 
     if result.completed and result.errors_count == 0:
 
         state.status = GarminSyncState.Status.SUCCESS
+        state.sync_stage = GarminSyncState.SyncStage.COMPLETED
 
         state.last_successful_sync_at = now
 
@@ -736,6 +764,7 @@ def finish_sync(
     else:
 
         state.status = GarminSyncState.Status.ERROR
+        state.sync_stage = GarminSyncState.SyncStage.FAILED
 
         # При ошибке дата последней успешной
         # синхронизации не изменяется.
@@ -1016,6 +1045,8 @@ def process_verified_activities(
             if activity_id in processed_ids:
 
                 result.activities_skipped += 1
+                result.activities_completed += 1
+                update_sync_progress(state, result)
 
                 continue
 
@@ -1070,6 +1101,8 @@ def process_verified_activities(
                     )
 
                 processed_ids.add(activity_id)
+
+            result.activities_completed += 1
 
             update_sync_progress(
                 state,
@@ -1286,6 +1319,8 @@ def sync_garmin_records(
                 # PHASE 2. ACTIVITY VERIFICATION
                 # ============================================
 
+                set_sync_stage(state, GarminSyncState.SyncStage.FETCHING)
+
                 activity_ids = collect_verified_activity_ids(
                     client=client,
                     state=state,
@@ -1312,6 +1347,9 @@ def sync_garmin_records(
                 # ============================================
                 # PHASE 4. ACTIVITY PROCESSING
                 # ============================================
+
+                state.activities_total = len(activity_ids)
+                set_sync_stage(state, GarminSyncState.SyncStage.PROCESSING)
 
                 process_verified_activities(
                     client=client,

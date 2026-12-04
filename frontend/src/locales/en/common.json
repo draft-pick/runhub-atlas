@@ -293,5 +293,83 @@
             "marathon": "Marathon",
             "longest": "Longest run"
         }
+    },
+    "garminSync": {
+        "title": "Garmin Sync",
+        "activitiesProgress": "{{completed}} of {{total}} activities",
+        "remaining": "Remaining: {{count}}",
+        "backgroundNotice": "Sync will continue in the background even if you close the app.",
+        "stages": {
+            "idle": "Idle",
+            "waiting": "Waiting to start",
+            "authenticating": "Connecting to Garmin",
+            "fetching": "Fetching activities",
+            "processing": "Processing activities",
+            "completed": "Sync completed",
+            "failed": "Sync failed"
+        },
+        "descriptions": {
+            "idle": "Preparing to sync.",
+            "waiting": "Sync will start automatically.",
+            "authenticating": "Establishing a secure connection to Garmin.",
+            "fetching": "Retrieving your running activities.",
+            "processing": "Analyzing activities and updating personal records.",
+            "completed": "Personal records are up to date.",
+            "failed": "Sync could not be fully completed."
+        },
+        "metrics": {
+            "total": "Total activities",
+            "completed": "Checks completed",
+            "processed": "Processed",
+            "remaining": "Remaining",
+            "skipped": "Skipped",
+            "recordsUpdated": "Records updated",
+            "errors": "Errors"
+        }
+    },
+    "garminTutorial": {
+        "trigger": "How to get an API key?",
+        "subtitle": "Getting your personal API key",
+        "stepCounter": "Step {{current}} of {{total}}",
+        "previous": "Back",
+        "next": "Next",
+        "finish": "Finish",
+        "documentation": "Official Garmin documentation",
+        "buttonExample": "Button in the Garmin interface",
+        "recommended": "Recommended",
+        "periods": {
+            "30days": "30 days",
+            "90days": "90 days",
+            "180days": "180 days",
+            "1year": "1 year"
+        },
+        "steps": {
+            "login": {
+                "title": "Sign in to Garmin Connect",
+                "description": "Open the Garmin Connect sign-in page and log in to the account associated with your sports watch.\n\nIf you are already signed in, Garmin may take you directly to the personal API key management page.",
+                "action": "Sign in to Garmin Connect"
+            },
+            "settings": {
+                "title": "Open the API settings",
+                "description": "Click your profile avatar in the upper-right corner of Garmin Connect. Open your account settings and find the Personal API Key section.\n\nAlternatively, use the direct link below to open the key management page.",
+                "action": "Open Personal API Key"
+            },
+            "create": {
+                "title": "Create an API key",
+                "description": "On the personal API key management page, click Create Key.\n\nCarefully read and accept the Garmin Connect Personal API terms of use to continue creating your key."
+            },
+            "expiration": {
+                "title": "Choose an expiration period",
+                "description": "Garmin allows you to choose how long your personal API key remains valid: 30, 90, 180 days, or 1 year.\n\nWe recommend choosing 1 year to avoid frequent interruptions to automatic personal record synchronization caused by key expiration.\n\nConfirm the creation of your key."
+            },
+            "save": {
+                "title": "Save and connect your key",
+                "description": "Copy the generated API key and store it securely, for example in a password manager.\n\nReturn to RUNHUB Atlas, paste the key into the Garmin connection field, and confirm the connection.\n\nOnce connected, RUNHUB Atlas will be able to synchronize your personal records."
+            }
+        },
+        "warning": {
+            "title": "Save your key before closing the page",
+            "description": "For security reasons, Garmin displays the generated key only once. Do not publish it or share it with others. If you lose your key, you will need to create a new one."
+        }
     }
 }

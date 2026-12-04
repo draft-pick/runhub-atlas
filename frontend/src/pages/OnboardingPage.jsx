@@ -1,26 +1,32 @@
 import '@/styles/onboarding.css';
+
 import { useState } from 'react';
 import { Alert, Button, Form, Input } from 'antd';
+
 import {
     FiWatch,
     FiKey,
     FiCheck,
     FiArrowRight,
     FiShield,
-    FiExternalLink,
+    FiHelpCircle,
 } from 'react-icons/fi';
+
 import { useTranslation } from 'react-i18next';
 
-import BrandLogo from '@/components/BrandLogo';
-import ThemeSwitcher from '@/components/ThemeSwitcher';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GarminKeyTutorial from '@/components/GarminKeyTutorial';
 
 import { useAuth } from '@/hooks/useAuth';
+import { useGarminSync } from '@/contexts/GarminSyncContext';
+
 import { garminApi } from '@/api/garmin';
+
 
 export default function OnboardingPage() {
     const { t } = useTranslation();
+
     const { completeOnboarding } = useAuth();
+    const { refreshStatus } = useGarminSync();
 
     const [form] = Form.useForm();
 
@@ -30,9 +36,13 @@ export default function OnboardingPage() {
     const [isSkipping, setIsSkipping] =
         useState(false);
 
+    const [isTutorialOpen, setIsTutorialOpen] =
+        useState(false);
+
     const [error, setError] = useState(null);
 
     const isBusy = isConnecting || isSkipping;
+
 
     // ========================================================
     // CONNECT GARMIN
@@ -48,6 +58,8 @@ export default function OnboardingPage() {
             await garminApi.connect({
                 api_key: values.api_key.trim(),
             });
+
+            refreshStatus();
 
             form.resetFields();
 
@@ -83,6 +95,7 @@ export default function OnboardingPage() {
         }
     };
 
+
     // ========================================================
     // SKIP ONBOARDING
     // ========================================================
@@ -103,6 +116,7 @@ export default function OnboardingPage() {
             setIsSkipping(false);
         }
     };
+
 
     // ========================================================
     // RENDER
@@ -198,20 +212,21 @@ export default function OnboardingPage() {
                             />
                         </Form.Item>
 
-                        {/* Garmin documentation */}
+                        {/* Garmin API key tutorial */}
 
-                        <a
-                            href="https://developer.garmin.com/gc-developer-program/personal/"
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        <Button
+                            type="link"
+                            htmlType="button"
                             className="atlas-onboarding-page__help"
+                            onClick={() => setIsTutorialOpen(true)}
+                            disabled={isBusy}
                         >
                             <span>
-                                {t('onboarding.getApiKey')}
+                                {t('garminTutorial.trigger')}
                             </span>
 
-                            <FiExternalLink size={14} />
-                        </a>
+                            <FiHelpCircle size={16} />
+                        </Button>
 
                         {/* Actions */}
 
@@ -253,6 +268,13 @@ export default function OnboardingPage() {
                     </div>
                 </section>
             </div>
+
+            {/* Garmin API key tutorial */}
+
+            <GarminKeyTutorial
+                open={isTutorialOpen}
+                onClose={() => setIsTutorialOpen(false)}
+            />
         </main>
     );
 }

@@ -1,4 +1,3 @@
-
 from decimal import Decimal
 
 from django.conf import settings
@@ -235,6 +234,14 @@ class GarminSyncState(models.Model):
         AUTOMATIC = "automatic", "Автоматическая"
         MANUAL = "manual", "Ручная"
 
+    class SyncStage(models.TextChoices):
+        IDLE = "idle", "Ожидание"
+        AUTHENTICATING = "authenticating", "Авторизация Garmin"
+        FETCHING = "fetching", "Получение списка тренировок"
+        PROCESSING = "processing", "Обработка тренировок"
+        COMPLETED = "completed", "Синхронизация завершена"
+        FAILED = "failed", "Ошибка синхронизации"
+
     class KeyStatus(models.TextChoices):
         UNKNOWN = "unknown", "Не проверен"
         VALID = "valid", "Действителен"
@@ -323,6 +330,36 @@ class GarminSyncState(models.Model):
         verbose_name="Последняя проверка API Key",
     )
 
+    sync_stage = models.CharField(
+        max_length=20,
+        choices=SyncStage.choices,
+        default=SyncStage.IDLE,
+        verbose_name="Этап синхронизации",
+    )
+
+    activities_total = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        default=None,
+        verbose_name="Всего тренировок для обработки",
+    )
+
+    activities_completed = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Завершено проверок тренировок",
+    )
+
+    activities_skipped = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Пропущено тренировок",
+    )
+
+    sync_progress_updated_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="Последнее обновление прогресса",
+    )
+
     activities_checked = models.PositiveIntegerField(
         default=0,
         verbose_name="Проверено тренировок",
@@ -360,6 +397,21 @@ class GarminSyncState(models.Model):
     class Meta:
         verbose_name = "Синхронизация Garmin"
         verbose_name_plural = "Синхронизации Garmin"
+
+    @property
+    def sync_progress_percent(self):
+        if self.activities_total is None:
+            return None
+        if self.activities_total == 0:
+            return 100 if self.status == self.Status.SUCCESS else 0
+        return min(
+            100, self.activities_completed * 100 // self.activities_total)
+
+    @property
+    def activities_remaining(self):
+        if self.activities_total is None:
+            return None
+        return max(0, self.activities_total - self.activities_completed)
 
     def __str__(self):
         return f"Garmin — {self.athlete.username}"

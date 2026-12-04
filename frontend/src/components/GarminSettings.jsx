@@ -1,5 +1,5 @@
+import { useState } from 'react';
 
-import { useEffect, useState } from 'react';
 import {
     Alert,
     App,
@@ -17,13 +17,18 @@ import {
     FiX,
     FiRefreshCw,
     FiLink,
-    FiExternalLink,
+    FiHelpCircle,
 } from 'react-icons/fi';
 
 import { useTranslation } from 'react-i18next';
 
 import garminApi from '@/api/garmin';
+
+import { useGarminSync } from '@/contexts/GarminSyncContext';
+
 import AtlasLoader from '@/components/AtlasLoader';
+import GarminKeyTutorial from '@/components/GarminKeyTutorial';
+import GarminSyncProgress from '@/components/GarminSyncProgress';
 
 import '@/styles/garmin-settings.css';
 
@@ -42,13 +47,21 @@ export default function GarminSettings() {
 
     const [form] = Form.useForm();
 
-    const [state, setState] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const {
+        status: state,
+        isLoading,
+        isSyncing,
+        isWaiting,
+        isSyncActive,
+        error,
+        refreshStatus,
+    } = useGarminSync();
+
     const [operation, setOperation] = useState(null);
     const [isReplacing, setIsReplacing] = useState(false);
-    const [error, setError] = useState(null);
+    const [isTutorialOpen, setIsTutorialOpen] = useState(false);
 
-    const isBusy = operation !== null;
+    const isBusy = operation !== null || isSyncing;
 
     const isConnected = Boolean(state?.is_connected);
 
@@ -59,13 +72,19 @@ export default function GarminSettings() {
         : state?.key_status || 'unknown';
 
 
+    // ========================================================
+    // HELPERS
+    // ========================================================
+
     function formatDate(value) {
         if (!value) {
             return '—';
         }
 
         return new Intl.DateTimeFormat(
-            i18n.resolvedLanguage === 'ru' ? 'ru-RU' : 'en-GB',
+            i18n.resolvedLanguage === 'ru'
+                ? 'ru-RU'
+                : 'en-GB',
             {
                 dateStyle: 'medium',
                 timeStyle: 'short',
@@ -83,7 +102,8 @@ export default function GarminSettings() {
 
         if (data?.code) {
             return t(`garmin.errors.${data.code}`, {
-                defaultValue: data.detail || t('garmin.errors.generic'),
+                defaultValue:
+                    data.detail || t('garmin.errors.generic'),
             });
         }
 
@@ -91,48 +111,9 @@ export default function GarminSettings() {
     }
 
 
-    useEffect(() => {
-        let cancelled = false;
-
-        async function loadStatus() {
-            try {
-                const data = await garminApi.getStatus();
-
-                if (!cancelled) {
-                    setState(data);
-                }
-            } catch {
-                if (!cancelled) {
-                    setError('garmin.errors.load');
-                }
-            } finally {
-                if (!cancelled) {
-                    setIsLoading(false);
-                }
-            }
-        }
-
-        loadStatus();
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-
-    async function handleReload() {
-        setIsLoading(true);
-        setError(null);
-
-        try {
-            setState(await garminApi.getStatus());
-        } catch {
-            setError('garmin.errors.load');
-        } finally {
-            setIsLoading(false);
-        }
-    }
-
+    // ========================================================
+    // CONNECT
+    // ========================================================
 
     async function handleConnect(values) {
         if (isBusy) {
@@ -142,11 +123,12 @@ export default function GarminSettings() {
         setOperation('connect');
 
         try {
-            const data = await garminApi.connect({
+            await garminApi.connect({
                 api_key: values.api_key.trim(),
             });
 
-            setState(data);
+            refreshStatus();
+
             setIsReplacing(false);
 
             form.resetFields();
@@ -160,6 +142,10 @@ export default function GarminSettings() {
     }
 
 
+    // ========================================================
+    // VERIFY
+    // ========================================================
+
     async function handleVerify() {
         if (isBusy) {
             return;
@@ -170,12 +156,16 @@ export default function GarminSettings() {
         try {
             const data = await garminApi.verify();
 
-            setState(data);
+            refreshStatus();
 
-            if (data.key_status === 'valid' && !data.key_expired) {
+            if (
+                data.key_status === 'valid' &&
+                !data.key_expired
+            ) {
                 message.success(t('garmin.verifySuccess'));
             } else if (
-                data.key_status === 'invalid' || data.key_expired
+                data.key_status === 'invalid' ||
+                data.key_expired
             ) {
                 message.error(t('garmin.verifyInvalid'));
             } else {
@@ -189,6 +179,10 @@ export default function GarminSettings() {
     }
 
 
+    // ========================================================
+    // DISCONNECT
+    // ========================================================
+
     async function handleDisconnect() {
         if (isBusy) {
             return;
@@ -197,9 +191,10 @@ export default function GarminSettings() {
         setOperation('disconnect');
 
         try {
-            const data = await garminApi.disconnect();
+            await garminApi.disconnect();
 
-            setState(data);
+            refreshStatus();
+
             setIsReplacing(false);
 
             form.resetFields();
@@ -227,6 +222,10 @@ export default function GarminSettings() {
     }
 
 
+    // ========================================================
+    // SYNC SETTINGS
+    // ========================================================
+
     async function handleSyncChange(enabled) {
         if (isBusy) {
             return;
@@ -235,11 +234,11 @@ export default function GarminSettings() {
         setOperation('settings');
 
         try {
-            const data = await garminApi.updateSettings({
+            await garminApi.updateSettings({
                 sync_enabled: enabled,
             });
 
-            setState(data);
+            refreshStatus();
 
             message.success(t('garmin.settingsSaved'));
         } catch (error) {
@@ -256,8 +255,14 @@ export default function GarminSettings() {
     }
 
 
+    // ========================================================
+    // RENDER
+    // ========================================================
+
     return (
         <section className="atlas-garmin-settings">
+
+            {/* HEADER */}
 
             <div className="atlas-garmin-header">
                 <div className="atlas-garmin-icon">
@@ -289,18 +294,18 @@ export default function GarminSettings() {
                     <AtlasLoader size="small" />
                 </div>
 
-            ) : error ? (
+            ) : error && !state ? (
 
                 <div className="atlas-garmin-error">
                     <Alert
                         type="error"
                         showIcon
-                        title={t(error)}
+                        title={t('garmin.errors.load')}
                     />
 
                     <Button
                         icon={<FiRefreshCw />}
-                        onClick={handleReload}
+                        onClick={refreshStatus}
                         aria-label={t('garmin.retry')}
                     />
                 </div>
@@ -308,6 +313,9 @@ export default function GarminSettings() {
             ) : state && (
 
                 <>
+
+                    {/* CONNECTION STATUS */}
+
                     <div className="atlas-garmin-connection">
                         <span>
                             {t('garmin.connection')}
@@ -326,6 +334,15 @@ export default function GarminSettings() {
                         </strong>
                     </div>
 
+
+                    {/* SYNC PROGRESS */}
+
+                    {isConnected && isSyncActive && (
+                        <GarminSyncProgress variant="detailed" />
+                    )}
+
+
+                    {/* API KEY */}
 
                     {isConnected && (
                         <>
@@ -378,6 +395,8 @@ export default function GarminSettings() {
                             </div>
 
 
+                            {/* KEY WARNINGS */}
+
                             {keyStatus === 'invalid' && (
                                 <Alert
                                     type="error"
@@ -395,6 +414,8 @@ export default function GarminSettings() {
                                 />
                             )}
 
+
+                            {/* KEY ACTIONS */}
 
                             {!isReplacing && (
                                 <div className="atlas-garmin-actions">
@@ -451,6 +472,8 @@ export default function GarminSettings() {
                     )}
 
 
+                    {/* CONNECTION FORM */}
+
                     {showKeyForm && (
                         <Form
                             form={form}
@@ -488,7 +511,9 @@ export default function GarminSettings() {
                                             }
 
                                             return Promise.reject(
-                                                new Error(t('garmin.invalidApiKey')),
+                                                new Error(
+                                                    t('garmin.invalidApiKey'),
+                                                ),
                                             );
                                         },
                                     },
@@ -499,18 +524,20 @@ export default function GarminSettings() {
                                     placeholder={t('garmin.apiKeyPlaceholder')}
                                     autoComplete="off"
                                     spellCheck={false}
+                                    maxLength={8192}
                                 />
                             </Form.Item>
 
-                            <a
+                            <Button
+                                type="link"
+                                htmlType="button"
                                 className="atlas-garmin-help"
-                                href="https://developer.garmin.com/gc-developer-program/personal/"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                disabled={isBusy}
+                                onClick={() => setIsTutorialOpen(true)}
                             >
-                                {t('garmin.getApiKey')}
-                                <FiExternalLink />
-                            </a>
+                                {t('garminTutorial.trigger')}
+                                <FiHelpCircle />
+                            </Button>
 
                             <div className="atlas-garmin-form-actions">
 
@@ -541,6 +568,8 @@ export default function GarminSettings() {
                     )}
 
 
+                    {/* AUTOMATIC SYNC SETTINGS */}
+
                     {isConnected && (
                         <div className="atlas-garmin-sync">
 
@@ -561,7 +590,10 @@ export default function GarminSettings() {
                                     disabled={
                                         isBusy ||
                                         isReplacing ||
-                                        (!state.sync_enabled && keyStatus === 'invalid')
+                                        (
+                                            !state.sync_enabled &&
+                                            keyStatus === 'invalid'
+                                        )
                                     }
                                     onChange={handleSyncChange}
                                     aria-label={t('garmin.autoSync')}
@@ -588,9 +620,11 @@ export default function GarminSettings() {
                                     </span>
 
                                     <strong>
-                                        {t(
-                                            `garmin.syncStatuses.${state.status}`,
-                                        )}
+                                        {isWaiting
+                                            ? t('garminSync.stages.waiting')
+                                            : t(
+                                                `garmin.syncStatuses.${state.status}`,
+                                            )}
                                     </strong>
                                 </div>
 
@@ -610,6 +644,11 @@ export default function GarminSettings() {
 
                 </>
             )}
+
+            <GarminKeyTutorial
+                open={isTutorialOpen}
+                onClose={() => setIsTutorialOpen(false)}
+            />
 
         </section>
     );

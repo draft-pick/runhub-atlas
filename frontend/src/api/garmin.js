@@ -1,9 +1,12 @@
-
 import api from '@/api/client';
 
 export const garminApi = {
-    async getStatus() {
-        const { data } = await api.get('records/garmin/status/');
+    async getStatus({ signal } = {}) {
+        const { data } = await api.get(
+            'records/garmin/status/',
+            { signal },
+        );
+
         return data;
     },
 
