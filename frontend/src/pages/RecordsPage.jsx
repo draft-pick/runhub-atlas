@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Alert, Button } from 'antd';
+import { Alert, App, Button } from 'antd';
 import { FiRefreshCw } from 'react-icons/fi';
 import { LuTrophy } from 'react-icons/lu';
 import { useTranslation } from 'react-i18next';
 
 import { useRecords } from '@/hooks/useRecords';
 import useMinimumLoading from '@/hooks/useMinimumLoading';
+
+import { useGarminSync } from '@/contexts/GarminSyncContext';
 
 import AtlasLoader from '@/components/AtlasLoader';
 import RecordHeroSlider from '@/components/RecordHeroSlider';
@@ -16,7 +18,8 @@ import '@/styles/records.css';
 
 
 export default function RecordsPage() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const { message } = App.useApp();
 
     const {
         items,
@@ -28,6 +31,14 @@ export default function RecordsPage() {
         error,
         reload,
     } = useRecords();
+
+    const {
+        isLoading: isGarminLoading,
+        isConnected,
+        isSyncActive,
+        canRequestSync,
+        requestSync,
+    } = useGarminSync();
 
     const showLoader = useMinimumLoading(isLoading);
 
@@ -45,6 +56,65 @@ export default function RecordsPage() {
     const activeDistance =
         achievedRecords[activeIndex]?.id ?? null;
 
+    const isRefreshDisabled =
+        isLoading ||
+        showLoader ||
+        isGarminLoading ||
+        isSyncActive ||
+        (isConnected && !canRequestSync);
+
+    const refreshLabel = isConnected
+        ? t('garmin.manualSync', {
+            defaultValue:
+                i18n.resolvedLanguage === 'ru'
+                    ? 'Синхронизировать'
+                    : 'Sync now',
+        })
+        : t('records.refresh');
+
+
+    // ========================================================
+    // REFRESH / MANUAL SYNC
+    // ========================================================
+
+    async function handleRefresh() {
+        if (isRefreshDisabled) {
+            return;
+        }
+
+        // Если Garmin не подключён,
+        // обновляем данные из локальной базы.
+
+        if (!isConnected) {
+            reload();
+            return;
+        }
+
+        // Если Garmin подключён,
+        // отправляем запрос на ручную синхронизацию.
+
+        try {
+            await requestSync();
+        } catch (error) {
+            const data = error?.response?.data;
+
+            const errorMessage = data?.code
+                ? t(`garmin.errors.${data.code}`, {
+                    defaultValue:
+                        data.detail ||
+                        t('garmin.errors.generic'),
+                })
+                : data?.detail ||
+                    t('garmin.errors.generic');
+
+            message.error(errorMessage);
+        }
+    }
+
+
+    // ========================================================
+    // RECORD SELECTION
+    // ========================================================
 
     function handleSliderChange(index) {
         const item = achievedRecords[index];
@@ -59,6 +129,10 @@ export default function RecordsPage() {
         setSelectedDistance(distanceId);
     }
 
+
+    // ========================================================
+    // RENDER
+    // ========================================================
 
     return (
         <main className="atlas-records-page">
@@ -78,10 +152,18 @@ export default function RecordsPage() {
                 <Button
                     type="text"
                     className="atlas-records-refresh"
-                    icon={<FiRefreshCw />}
-                    onClick={reload}
-                    disabled={isLoading || showLoader}
-                    aria-label={t('records.refresh')}
+                    icon={
+                        <FiRefreshCw
+                            className={
+                                isSyncActive
+                                    ? 'is-spinning'
+                                    : undefined
+                            }
+                        />
+                    }
+                    onClick={handleRefresh}
+                    disabled={isRefreshDisabled}
+                    aria-label={refreshLabel}
                 />
 
             </header>

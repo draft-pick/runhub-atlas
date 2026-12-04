@@ -13,6 +13,7 @@ import { useGarminSync } from '@/contexts/GarminSyncContext';
 
 import '@/styles/garmin-sync-progress.css';
 
+
 function SyncMetric({ label, value }) {
     return (
         <div className="atlas-sync-progress__metric">
@@ -26,6 +27,7 @@ function SyncMetric({ label, value }) {
         </div>
     );
 }
+
 
 export default function GarminSyncProgress({
     variant = 'default',
@@ -63,13 +65,26 @@ export default function GarminSyncProgress({
         !isSyncActive && status?.status === 'success';
 
     const hasProgress =
-        !isWaiting && progressPercent !== null;
+        !isWaiting &&
+        progressPercent !== null &&
+        activitiesTotal !== null;
 
-    const currentStage = isFailed
-        ? 'failed'
-        : isCompleted
-            ? 'completed'
-            : syncStage;
+    const showMetrics =
+        isDetailed &&
+        !isWaiting &&
+        (
+            hasProgress ||
+            isFailed ||
+            isCompleted
+        );
+
+    const currentStage = isWaiting
+        ? 'waiting'
+        : isFailed
+            ? 'failed'
+            : isCompleted
+                ? 'completed'
+                : syncStage;
 
     if (!isConnected) {
         return null;
@@ -179,6 +194,7 @@ export default function GarminSyncProgress({
                 )}
             </div>
 
+
             {/* PROGRESS */}
 
             {hasProgress ? (
@@ -207,9 +223,10 @@ export default function GarminSyncProgress({
                 </div>
             ) : null}
 
+
             {/* COUNTERS */}
 
-            {hasProgress && activitiesTotal !== null && (
+            {hasProgress && (
                 <div className="atlas-sync-progress__counters">
                     <span>
                         {t('garminSync.activitiesProgress', {
@@ -229,6 +246,7 @@ export default function GarminSyncProgress({
                 </div>
             )}
 
+
             {/* DESCRIPTION */}
 
             {!isCompact && isSyncActive && (
@@ -239,9 +257,10 @@ export default function GarminSyncProgress({
                 </div>
             )}
 
+
             {/* DETAILED METRICS */}
 
-            {isDetailed && !isWaiting && (
+            {showMetrics && (
                 <div className="atlas-sync-progress__metrics">
                     {metrics.map(({ key, value }) => (
                         <SyncMetric
@@ -253,9 +272,10 @@ export default function GarminSyncProgress({
                 </div>
             )}
 
+
             {/* ERRORS */}
 
-            {isDetailed && errorsCount > 0 && (
+            {isDetailed && !isWaiting && errorsCount > 0 && (
                 <div className="atlas-sync-progress__errors">
                     <FiAlertCircle />
 
@@ -266,6 +286,7 @@ export default function GarminSyncProgress({
                     <strong>{errorsCount}</strong>
                 </div>
             )}
+
 
             {/* BACKGROUND SYNC NOTICE */}
 

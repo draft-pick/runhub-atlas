@@ -273,6 +273,13 @@ class GarminSyncState(models.Model):
         verbose_name="Автоматическая синхронизация",
     )
 
+    manual_sync_requested_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        default=None,
+        verbose_name="Запрошена ручная синхронизация",
+    )
+
     initial_sync_completed = models.BooleanField(
         default=False,
         verbose_name="Первичная синхронизация завершена",

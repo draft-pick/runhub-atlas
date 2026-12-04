@@ -1,8 +1,8 @@
-
 from django.urls import path
 
 from .views import (
     GarminSyncStateView,
+    GarminSyncRequestView,
     GarminConnectView,
     GarminVerifyView,
     GarminDisconnectView,
@@ -34,6 +34,11 @@ urlpatterns = [
         "garmin/status/",
         GarminSyncStateView.as_view(),
         name="garmin-sync-status",
+    ),
+    path(
+        "garmin/sync/",
+        GarminSyncRequestView.as_view(),
+        name="garmin-sync-request",
     ),
     path(
         "garmin/connect/",

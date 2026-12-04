@@ -644,6 +644,7 @@ def start_sync(
 ):
 
     state.status = GarminSyncState.Status.SYNCING
+    state.manual_sync_requested_at = None
     state.sync_stage = GarminSyncState.SyncStage.AUTHENTICATING
     state.activities_total = None
     state.activities_completed = 0
@@ -1258,12 +1259,36 @@ def sync_garmin_records(
         # чтобы исключить его замену или удаление
         # во время синхронизации.
 
-        resolved_api_key = resolve_api_key(
-            athlete=athlete,
-            state=state,
-            mode=mode,
-            api_key=api_key,
-        )
+        try:
+            resolved_api_key = resolve_api_key(
+                athlete=athlete,
+                state=state,
+                mode=mode,
+                api_key=api_key,
+            )
+
+        except GarminSyncError as exc:
+
+            start_sync(state, mode)
+
+            result.errors_count += 1
+
+            error_message = get_safe_error_message(exc)
+
+            resolved_api_key = resolve_api_key(
+                athlete=athlete,
+                state=state,
+                mode=mode,
+                api_key=api_key,
+            )
+
+            finish_sync(
+                state,
+                result,
+                error_message=error_message,
+            )
+
+            return result
 
         # Определяем период до изменения
         # состояния синхронизации.

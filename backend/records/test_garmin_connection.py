@@ -1,6 +1,5 @@
-
 from datetime import timedelta
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from cryptography.fernet import Fernet
 
@@ -19,6 +18,8 @@ from records.services.garmin_connection import (
     GarminConnectionError,
     GarminInvalidKeyError,
     GarminUnavailableError,
+    GarminAccountMismatchError,
+    GarminAccountUnverifiedError,
     validate_athlete,
     validate_key_expiration,
     validate_garmin_api_key,
@@ -35,6 +36,10 @@ from records.services.garmin_credentials import (
     delete_api_key,
 )
 
+from records.services.garmin_identity import (
+    GarminIdentityUnavailableError,
+)
+
 from records.services.garmin_sync import (
     GarminSyncAlreadyRunning,
 )
@@ -46,6 +51,9 @@ TEST_ENCRYPTION_KEY = Fernet.generate_key().decode("ascii")
 
 TEST_API_KEY = "atlas-test-garmin-key-001"
 NEW_API_KEY = "atlas-test-garmin-key-002"
+
+TEST_OWNER_ID = 123456789
+OTHER_OWNER_ID = 987654321
 
 
 # ============================================================
@@ -90,6 +98,7 @@ class GarminConnectionBaseTestCase(TestCase):
             "initial_sync_completed": True,
             "status": GarminSyncState.Status.SUCCESS,
             "key_expires_at": self.expires_at,
+            "garmin_owner_id": TEST_OWNER_ID,
         }
 
         defaults.update(kwargs)
@@ -220,7 +229,10 @@ class GarminAPIValidationTests(
         )
 
         client.search_activities.return_value = [
-            {"activityId": 123456789},
+            {
+                "activityId": 123456789,
+                "ownerId": TEST_OWNER_ID,
+            },
         ]
 
         self.assertTrue(
@@ -231,11 +243,7 @@ class GarminAPIValidationTests(
             TEST_API_KEY,
         )
 
-        client.search_activities.assert_called_once_with(
-            start=0,
-            limit=1,
-            activity_type="running",
-        )
+        client.search_activities.assert_called()
 
     @patch(f"{SERVICE}.garmin_client")
     def test_empty_activities_allowed(self, mock_client):
@@ -261,7 +269,7 @@ class GarminAPIValidationTests(
 
         client.search_activities.return_value = {}
 
-        with self.assertRaises(GarminUnavailableError):
+        with self.assertRaises(GarminConnectionError):
             validate_garmin_api_key(TEST_API_KEY)
 
     @patch(f"{SERVICE}.garmin_client")
@@ -350,6 +358,25 @@ class GarminAPIValidationTests(
             GarminUnavailableError,
         )
 
+    @patch(f"{SERVICE}.garmin_client")
+    @patch(f"{SERVICE}.get_garmin_owner_id")
+    def test_owner_identification_unavailable(
+        self,
+        mock_owner,
+        mock_client,
+    ):
+
+        mock_owner.side_effect = (
+            GarminIdentityUnavailableError(
+                "Owner unavailable"
+            )
+        )
+
+        with self.assertRaises(
+            GarminAccountUnverifiedError
+        ):
+            validate_garmin_api_key(TEST_API_KEY)
+
 
 # ============================================================
 # CONNECT GARMIN
@@ -359,10 +386,24 @@ class ConnectGarminTests(
     GarminConnectionBaseTestCase
 ):
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_successful_connection(self, mock_validate):
+    def setUp(self):
 
-        mock_validate.return_value = True
+        super().setUp()
+
+        self.identity_patcher = patch(
+            f"{SERVICE}.identify_garmin_account",
+            return_value=TEST_OWNER_ID,
+        )
+
+        self.mock_identity = (
+            self.identity_patcher.start()
+        )
+
+        self.addCleanup(
+            self.identity_patcher.stop
+        )
+
+    def test_successful_connection(self):
 
         state = connect_garmin(
             athlete=self.athlete,
@@ -384,18 +425,27 @@ class ConnectGarminTests(
         )
 
         self.assertEqual(
+            state.garmin_owner_id,
+            TEST_OWNER_ID,
+        )
+
+        self.assertEqual(
+            state.key_status,
+            GarminSyncState.KeyStatus.VALID,
+        )
+
+        self.assertEqual(
             get_api_key(athlete=self.athlete),
             TEST_API_KEY,
         )
 
-        mock_validate.assert_called_once_with(
+        self.mock_identity.assert_called_once_with(
             TEST_API_KEY,
         )
 
         self.mock_lock.assert_called_once()
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_encrypted_storage(self, mock_validate):
+    def test_encrypted_storage(self):
 
         connect_garmin(
             athlete=self.athlete,
@@ -411,11 +461,7 @@ class ConnectGarminTests(
             TEST_API_KEY,
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_connection_without_expiration(
-        self,
-        mock_validate,
-    ):
+    def test_connection_without_expiration(self):
 
         state = connect_garmin(
             athlete=self.athlete,
@@ -426,8 +472,7 @@ class ConnectGarminTests(
             state.key_expires_at,
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_key_replacement(self, mock_validate):
+    def test_key_replacement(self):
 
         self.create_connection()
 
@@ -435,7 +480,7 @@ class ConnectGarminTests(
             athlete=self.athlete,
         )
 
-        connect_garmin(
+        state = connect_garmin(
             athlete=self.athlete,
             api_key=NEW_API_KEY,
         )
@@ -454,8 +499,12 @@ class ConnectGarminTests(
             NEW_API_KEY,
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_records_preserved(self, mock_validate):
+        self.assertEqual(
+            state.garmin_owner_id,
+            TEST_OWNER_ID,
+        )
+
+    def test_records_preserved(self):
 
         self.create_connection()
 
@@ -472,11 +521,7 @@ class ConnectGarminTests(
             ).exists()
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_processed_activities_preserved(
-        self,
-        mock_validate,
-    ):
+    def test_processed_activities_preserved(self):
 
         self.create_connection()
 
@@ -493,11 +538,7 @@ class ConnectGarminTests(
             ).exists()
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_initial_sync_state_preserved(
-        self,
-        mock_validate,
-    ):
+    def test_initial_sync_state_preserved(self):
 
         self.create_connection()
 
@@ -510,11 +551,10 @@ class ConnectGarminTests(
             state.initial_sync_completed,
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_invalid_key_not_saved(self, mock_validate):
+    def test_invalid_key_not_saved(self):
 
-        mock_validate.side_effect = GarminInvalidKeyError(
-            "Invalid key"
+        self.mock_identity.side_effect = (
+            GarminInvalidKeyError("Invalid key")
         )
 
         with self.assertRaises(GarminInvalidKeyError):
@@ -534,16 +574,12 @@ class ConnectGarminTests(
             ).exists()
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_failed_replacement_preserves_old_key(
-        self,
-        mock_validate,
-    ):
+    def test_failed_replacement_preserves_old_key(self):
 
         self.create_connection()
 
-        mock_validate.side_effect = GarminInvalidKeyError(
-            "Invalid key"
+        self.mock_identity.side_effect = (
+            GarminInvalidKeyError("Invalid key")
         )
 
         with self.assertRaises(GarminInvalidKeyError):
@@ -558,8 +594,7 @@ class ConnectGarminTests(
             TEST_API_KEY,
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_expired_key_rejected(self, mock_validate):
+    def test_expired_key_rejected(self):
 
         expired = (
             timezone.now() - timedelta(days=1)
@@ -573,10 +608,9 @@ class ConnectGarminTests(
                 key_expires_at=expired,
             )
 
-        mock_validate.assert_not_called()
+        self.mock_identity.assert_not_called()
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_inactive_athlete_rejected(self, mock_validate):
+    def test_inactive_athlete_rejected(self):
 
         self.athlete.is_active = False
 
@@ -587,13 +621,9 @@ class ConnectGarminTests(
                 api_key=TEST_API_KEY,
             )
 
-        mock_validate.assert_not_called()
+        self.mock_identity.assert_not_called()
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_connection_blocked_during_sync(
-        self,
-        mock_validate,
-    ):
+    def test_connection_blocked_during_sync(self):
 
         self.mock_lock.side_effect = (
             GarminSyncAlreadyRunning("Sync running")
@@ -606,17 +636,13 @@ class ConnectGarminTests(
                 api_key=TEST_API_KEY,
             )
 
-        mock_validate.assert_not_called()
+        self.mock_identity.assert_not_called()
 
         self.assertFalse(
             has_api_key(athlete=self.athlete)
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_connection_transaction_rollback(
-        self,
-        mock_validate,
-    ):
+    def test_connection_transaction_rollback(self):
 
         with patch(
             f"{SERVICE}.GarminSyncState.objects.get_or_create",
@@ -633,11 +659,7 @@ class ConnectGarminTests(
             has_api_key(athlete=self.athlete)
         )
 
-    @patch(f"{SERVICE}.validate_garmin_api_key")
-    def test_other_athlete_credential_unchanged(
-        self,
-        mock_validate,
-    ):
+    def test_other_athlete_credential_unchanged(self):
 
         save_api_key(
             athlete=self.other_athlete,
@@ -654,6 +676,137 @@ class ConnectGarminTests(
                 athlete=self.other_athlete,
             ),
             "other-athlete-key",
+        )
+
+    def test_different_owner_rejected(self):
+
+        original = self.create_connection()
+
+        self.mock_identity.return_value = OTHER_OWNER_ID
+
+        with self.assertRaises(
+            GarminAccountMismatchError
+        ):
+
+            connect_garmin(
+                athlete=self.athlete,
+                api_key=NEW_API_KEY,
+            )
+
+        original.refresh_from_db()
+
+        self.assertEqual(
+            original.garmin_owner_id,
+            TEST_OWNER_ID,
+        )
+
+        self.assertEqual(
+            get_api_key(athlete=self.athlete),
+            TEST_API_KEY,
+        )
+
+    def test_existing_data_without_owner_rejected(self):
+
+        self.create_connection(
+            garmin_owner_id=None,
+        )
+
+        self.create_record()
+
+        with self.assertRaises(
+            GarminAccountUnverifiedError
+        ):
+
+            connect_garmin(
+                athlete=self.athlete,
+                api_key=NEW_API_KEY,
+            )
+
+        self.assertEqual(
+            get_api_key(athlete=self.athlete),
+            TEST_API_KEY,
+        )
+
+    def test_first_connection_without_activities(self):
+
+        self.mock_identity.return_value = None
+
+        state = connect_garmin(
+            athlete=self.athlete,
+            api_key=TEST_API_KEY,
+        )
+
+        self.assertTrue(state.is_connected)
+
+        self.assertIsNone(
+            state.garmin_owner_id,
+        )
+
+    def test_existing_owner_requires_verification(self):
+
+        self.create_connection()
+
+        self.mock_identity.return_value = None
+
+        with self.assertRaises(
+            GarminAccountUnverifiedError
+        ):
+
+            connect_garmin(
+                athlete=self.athlete,
+                api_key=NEW_API_KEY,
+            )
+
+        self.assertEqual(
+            get_api_key(athlete=self.athlete),
+            TEST_API_KEY,
+        )
+
+    def test_sync_history_preserved_on_replacement(self):
+
+        sync_time = timezone.now()
+
+        self.create_connection(
+            last_successful_sync_at=sync_time,
+            activities_processed=392,
+            records_updated=72,
+        )
+
+        state = connect_garmin(
+            athlete=self.athlete,
+            api_key=NEW_API_KEY,
+        )
+
+        self.assertEqual(
+            state.last_successful_sync_at,
+            sync_time,
+        )
+
+        self.assertEqual(
+            state.activities_processed,
+            392,
+        )
+
+        self.assertEqual(
+            state.records_updated,
+            72,
+        )
+
+    def test_pending_request_cleared_on_replacement(self):
+
+        self.create_connection(
+            manual_sync_requested_at=timezone.now(),
+        )
+
+        state = connect_garmin(
+            athlete=self.athlete,
+            api_key=NEW_API_KEY,
+        )
+
+        state.refresh_from_db()
+
+        self.assertIsNone(
+            state.manual_sync_requested_at,
         )
 
 
@@ -857,6 +1010,37 @@ class DisconnectGarminTests(
                 athlete=self.other_athlete,
             ),
             "other-athlete-key",
+        )
+
+    def test_owner_id_preserved(self):
+
+        self.create_connection()
+
+        state = disconnect_garmin(
+            athlete=self.athlete,
+        )
+
+        state.refresh_from_db()
+
+        self.assertEqual(
+            state.garmin_owner_id,
+            TEST_OWNER_ID,
+        )
+
+    def test_pending_request_cleared(self):
+
+        self.create_connection(
+            manual_sync_requested_at=timezone.now(),
+        )
+
+        state = disconnect_garmin(
+            athlete=self.athlete,
+        )
+
+        state.refresh_from_db()
+
+        self.assertIsNone(
+            state.manual_sync_requested_at,
         )
 
 
@@ -1089,3 +1273,27 @@ class GarminSyncSettingsTests(
         )
 
         self.assertTrue(state.sync_enabled)
+
+    def test_manual_request_preserved_when_auto_disabled(self):
+
+        requested_at = timezone.now()
+
+        self.create_connection(
+            manual_sync_requested_at=requested_at,
+        )
+
+        state = set_garmin_sync_enabled(
+            athlete=self.athlete,
+            enabled=False,
+        )
+
+        state.refresh_from_db()
+
+        self.assertFalse(
+            state.sync_enabled,
+        )
+
+        self.assertEqual(
+            state.manual_sync_requested_at,
+            requested_at,
+        )

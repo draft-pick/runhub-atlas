@@ -53,6 +53,11 @@ export default function GarminSettings() {
         isSyncing,
         isWaiting,
         isSyncActive,
+
+        isRequestingSync,
+        canRequestSync,
+        requestSync,
+
         error,
         refreshStatus,
     } = useGarminSync();
@@ -61,7 +66,10 @@ export default function GarminSettings() {
     const [isReplacing, setIsReplacing] = useState(false);
     const [isTutorialOpen, setIsTutorialOpen] = useState(false);
 
-    const isBusy = operation !== null || isSyncing;
+    const isBusy =
+        operation !== null ||
+        isSyncing ||
+        isRequestingSync;
 
     const isConnected = Boolean(state?.is_connected);
 
@@ -70,6 +78,13 @@ export default function GarminSettings() {
     const keyStatus = state?.key_expired
         ? 'invalid'
         : state?.key_status || 'unknown';
+
+    const manualSyncLabel = t('garmin.manualSync', {
+        defaultValue:
+            i18n.resolvedLanguage === 'ru'
+                ? 'Синхронизировать'
+                : 'Sync now',
+    });
 
 
     // ========================================================
@@ -108,6 +123,27 @@ export default function GarminSettings() {
         }
 
         return data?.detail || t('garmin.errors.generic');
+    }
+
+
+    // ========================================================
+    // MANUAL SYNC
+    // ========================================================
+
+    async function handleManualSync() {
+        if (
+            isBusy ||
+            isReplacing ||
+            !canRequestSync
+        ) {
+            return;
+        }
+
+        try {
+            await requestSync();
+        } catch (error) {
+            message.error(getErrorMessage(error));
+        }
     }
 
 
@@ -276,6 +312,28 @@ export default function GarminSettings() {
                         {t('garmin.description')}
                     </span>
                 </div>
+
+                {!isLoading && isConnected && (
+                    <Button
+                        type="default"
+                        icon={
+                            <FiRefreshCw
+                                className={
+                                    isSyncActive
+                                        ? 'is-spinning'
+                                        : undefined
+                                }
+                            />
+                        }
+                        disabled={
+                            isBusy ||
+                            isReplacing ||
+                            !canRequestSync
+                        }
+                        onClick={handleManualSync}
+                        aria-label={manualSyncLabel}
+                    />
+                )}
 
                 {!isLoading && state && (
                     <span

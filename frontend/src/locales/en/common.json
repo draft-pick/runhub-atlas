@@ -238,6 +238,7 @@
         "disconnectConfirm": "The saved API Key will be deleted and automatic synchronization disabled. Your personal records will be preserved.",
         "autoSync": "Automatic synchronization",
         "autoSyncDescription": "Daily updates of personal records",
+        "manualSync": "Sync now",
         "lastSync": "Last synchronization",
         "syncStatus": "Synchronization status",
         "processedActivities": "Processed activities",
@@ -263,7 +264,9 @@
             "garmin_account_mismatch": "The API Key belongs to a different Garmin account.",
             "garmin_account_unverified": "Unable to verify the Garmin account owner.",
             "garmin_credentials_error": "Unable to process the API Key.",
-            "garmin_connection_error": "Garmin connection error."
+            "garmin_connection_error": "Garmin connection error.",
+            "garmin_not_connected": "Connect Garmin to start synchronization.",
+            "garmin_key_expired": "Your API Key has expired. Update it in Settings."
         }
     },
     "records": {
@@ -310,7 +313,7 @@
         },
         "descriptions": {
             "idle": "Preparing to sync.",
-            "waiting": "Sync will start automatically.",
+            "waiting": "Sync is queued and will start automatically.",
             "authenticating": "Establishing a secure connection to Garmin.",
             "fetching": "Retrieving your running activities.",
             "processing": "Analyzing activities and updating personal records.",

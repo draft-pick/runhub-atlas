@@ -44,7 +44,7 @@ class Command(BaseCommand):
         group.add_argument(
             "--pending",
             action="store_true",
-            help="Первоначальная синхронизация новых подключений.",
+            help="Обработка ручных запросов и новых подключений Garmin.",
         )
 
         sync_group = parser.add_mutually_exclusive_group()
@@ -145,32 +145,109 @@ class Command(BaseCommand):
             )
 
     # ========================================================
-    # PENDING INITIAL SYNCHRONIZATION
+    # PENDING SYNCHRONIZATION
     # ========================================================
 
     def sync_pending(self):
+
+        now = timezone.now()
+
+        invalid_requests = (
+            GarminSyncState.objects
+            .filter(
+                manual_sync_requested_at__isnull=False,
+            )
+            .exclude(
+                status=GarminSyncState.Status.SYNCING,
+            )
+            .filter(
+                Q(is_connected=False)
+                | Q(athlete__is_active=False)
+                | Q(athlete__garmin_credential__isnull=True)
+                | Q(key_status=GarminSyncState.KeyStatus.INVALID)
+                | Q(key_expires_at__lte=now)
+            )
+        )
+
+        invalid_requests.update(
+            manual_sync_requested_at=None,
+            updated_at=now,
+        )
 
         states = (
             GarminSyncState.objects
             .filter(
                 is_connected=True,
-                sync_enabled=True,
-                initial_sync_completed=False,
-                status=GarminSyncState.Status.IDLE,
                 athlete__is_active=True,
                 athlete__garmin_credential__isnull=False,
+            )
+            .exclude(
+                status=GarminSyncState.Status.SYNCING,
+            )
+            .exclude(
+                key_status=GarminSyncState.KeyStatus.INVALID,
             )
             .filter(
                 Q(key_expires_at__isnull=True)
                 | Q(key_expires_at__gt=timezone.now())
             )
             .select_related("athlete")
-            .order_by("created_at", "pk")
         )
 
-        state = states.first()
+        # ====================================================
+        # MANUAL SYNC REQUEST
+        # ====================================================
 
-        if state is None:
+        manual_state = (
+            states
+            .filter(
+                manual_sync_requested_at__isnull=False,
+            )
+            .order_by(
+                "manual_sync_requested_at",
+                "pk",
+            )
+            .first()
+        )
+
+        if manual_state is not None:
+
+            self.stdout.write(
+                "Запуск ручной синхронизации Garmin."
+            )
+
+            success = self.sync_athlete(
+                athlete=manual_state.athlete,
+                mode=GarminSyncState.SyncMode.MANUAL,
+            )
+
+            if not success:
+
+                raise CommandError(
+                    "Ручная синхронизация не завершена."
+                )
+
+            return
+
+        # ====================================================
+        # INITIAL SYNCHRONIZATION
+        # ====================================================
+
+        initial_state = (
+            states
+            .filter(
+                sync_enabled=True,
+                initial_sync_completed=False,
+                status=GarminSyncState.Status.IDLE,
+            )
+            .order_by(
+                "created_at",
+                "pk",
+            )
+            .first()
+        )
+
+        if initial_state is None:
 
             return
 
@@ -179,7 +256,7 @@ class Command(BaseCommand):
         )
 
         success = self.sync_athlete(
-            athlete=state.athlete,
+            athlete=initial_state.athlete,
             mode=GarminSyncState.SyncMode.AUTOMATIC,
         )
 

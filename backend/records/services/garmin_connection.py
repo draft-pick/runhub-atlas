@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from django.db import transaction
@@ -285,8 +284,10 @@ def connect_garmin(
     сохраняет ключ в зашифрованном виде
     и активирует автоматическую синхронизацию.
 
-    Существующие рекорды и обработанные тренировки
-    не удаляются.
+    Существующие рекорды, обработанные тренировки
+    и история синхронизации сохраняются.
+
+    Ожидающие ручные запросы сбрасываются.
     """
 
     validate_athlete(athlete)
@@ -335,6 +336,15 @@ def connect_garmin(
             state.status = GarminSyncState.Status.IDLE
             state.last_error = ""
 
+            # Отменяем запросы предыдущего подключения.
+
+            state.manual_sync_requested_at = None
+
+            # Сбрасываем этап синхронизации,
+            # сохраняя статистику предыдущего запуска.
+
+            state.sync_stage = GarminSyncState.SyncStage.IDLE
+
             state.save(
                 update_fields=[
                     "garmin_owner_id",
@@ -345,6 +355,8 @@ def connect_garmin(
                     "key_checked_at",
                     "status",
                     "last_error",
+                    "manual_sync_requested_at",
+                    "sync_stage",
                     "updated_at",
                 ]
             )
@@ -427,12 +439,33 @@ def verify_garmin_connection(
         state.key_status = key_status
         state.key_checked_at = timezone.now()
 
+        update_fields = [
+            "key_status",
+            "key_checked_at",
+            "updated_at",
+        ]
+
+        # Недействительный или просроченный ключ
+        # не должен оставлять запрос в очереди.
+
+        key_expired = (
+            state.key_expires_at is not None
+            and state.key_expires_at <= timezone.now()
+        )
+
+        if (
+            key_status == GarminSyncState.KeyStatus.INVALID
+            or key_expired
+        ):
+
+            state.manual_sync_requested_at = None
+
+            update_fields.append(
+                "manual_sync_requested_at"
+            )
+
         state.save(
-            update_fields=[
-                "key_status",
-                "key_checked_at",
-                "updated_at",
-            ]
+            update_fields=update_fields,
         )
 
     return state
@@ -452,9 +485,11 @@ def disconnect_garmin(
     Удаляет сохранённый API Key и отключает
     автоматическую синхронизацию.
 
+    Отменяет ожидающие ручные запросы.
+
     Идентификатор владельца, личные рекорды,
-    обработанные тренировки и история синхронизации
-    сохраняются.
+    обработанные тренировки, даты и статистика
+    предыдущей синхронизации сохраняются.
     """
 
     validate_athlete(
@@ -482,6 +517,15 @@ def disconnect_garmin(
             state.status = GarminSyncState.Status.IDLE
             state.last_error = ""
 
+            # Отменяем ожидающую ручную синхронизацию.
+
+            state.manual_sync_requested_at = None
+
+            # Сбрасываем этап синхронизации,
+            # сохраняя статистику предыдущего запуска.
+
+            state.sync_stage = GarminSyncState.SyncStage.IDLE
+
             state.save(
                 update_fields=[
                     "is_connected",
@@ -491,6 +535,8 @@ def disconnect_garmin(
                     "key_checked_at",
                     "status",
                     "last_error",
+                    "manual_sync_requested_at",
+                    "sync_stage",
                     "updated_at",
                 ]
             )

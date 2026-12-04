@@ -1,5 +1,6 @@
-
 from django.shortcuts import get_object_or_404
+from django.db.models import Q
+from django.utils import timezone
 
 from rest_framework import status
 from rest_framework.permissions import (
@@ -305,6 +306,165 @@ class GarminSyncStateView(GarminBaseView):
 
         return garmin_state_response(
             request.user,
+        )
+
+
+# ============================================================
+# GARMIN MANUAL SYNC REQUEST
+# ============================================================
+
+class GarminSyncRequestView(GarminBaseView):
+    """
+    Ставит ручную синхронизацию Garmin в очередь.
+
+    Синхронизация выполняется фоновым процессом.
+
+    Не зависит от настройки автоматической синхронизации.
+    Повторные запросы не создают дубликаты.
+    """
+
+    def post(self, request):
+
+        athlete = request.user
+
+        now = timezone.now()
+
+        sync_state = get_garmin_sync_state(
+            athlete,
+        )
+
+        # Проверяем подключение Garmin.
+
+        if not sync_state.is_connected:
+
+            return garmin_error_response(
+                code="garmin_not_connected",
+                detail="Garmin не подключён.",
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Проверяем срок действия API Key.
+
+        if (
+            sync_state.key_expires_at is not None
+            and sync_state.key_expires_at <= now
+        ):
+
+            return garmin_error_response(
+                code="garmin_key_expired",
+                detail="Срок действия Garmin API Key истёк.",
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Проверяем известный статус ключа.
+
+        if (
+            sync_state.key_status
+            == GarminSyncState.KeyStatus.INVALID
+        ):
+
+            raise GarminInvalidKeyError(
+                "Garmin API Key недействителен."
+            )
+
+        # Проверяем наличие сохранённого ключа.
+
+        if not GarminSyncState.objects.filter(
+            athlete=athlete,
+            athlete__garmin_credential__isnull=False,
+        ).exists():
+
+            return garmin_error_response(
+                code="garmin_credentials_error",
+                detail="Не найден сохранённый Garmin API Key.",
+                status_code=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Если синхронизация уже выполняется,
+        # возвращаем её текущее состояние.
+
+        if (
+            sync_state.status
+            == GarminSyncState.Status.SYNCING
+        ):
+
+            return garmin_state_response(
+                athlete,
+                status_code=status.HTTP_202_ACCEPTED,
+            )
+
+        # Если запрос уже находится в очереди,
+        # повторно его не создаём.
+
+        if sync_state.manual_sync_requested_at is not None:
+
+            return garmin_state_response(
+                athlete,
+                status_code=status.HTTP_202_ACCEPTED,
+            )
+
+        # Атомарно добавляем запрос в очередь.
+        # Условный UPDATE защищает от дублирования
+        # при одновременных запросах.
+
+        updated = (
+            GarminSyncState.objects
+            .filter(
+                athlete=athlete,
+                athlete__is_active=True,
+                athlete__garmin_credential__isnull=False,
+                is_connected=True,
+                manual_sync_requested_at__isnull=True,
+            )
+            .exclude(
+                status=GarminSyncState.Status.SYNCING,
+            )
+            .exclude(
+                key_status=GarminSyncState.KeyStatus.INVALID,
+            )
+            .filter(
+                Q(key_expires_at__isnull=True)
+                | Q(key_expires_at__gt=now)
+            )
+            .update(
+                manual_sync_requested_at=now,
+                updated_at=now,
+            )
+        )
+
+        if not updated:
+
+            current_state = get_garmin_sync_state(
+                athlete,
+            )
+
+            if (
+                current_state.is_connected
+                and (
+                    current_state.status
+                    == GarminSyncState.Status.SYNCING
+                    or current_state.manual_sync_requested_at
+                    is not None
+                )
+            ):
+
+                return garmin_state_response(
+                    athlete,
+                    status_code=status.HTTP_202_ACCEPTED,
+                )
+
+            return garmin_error_response(
+                code="garmin_connection_error",
+                detail=(
+                    "Не удалось поставить синхронизацию "
+                    "Garmin в очередь."
+                ),
+                status_code=status.HTTP_409_CONFLICT,
+            )
+
+        return garmin_state_response(
+            athlete,
+            status_code=status.HTTP_202_ACCEPTED,
         )
 
 

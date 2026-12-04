@@ -10,6 +10,14 @@ export const garminApi = {
         return data;
     },
 
+    async requestSync() {
+        const { data } = await api.post(
+            'records/garmin/sync/',
+        );
+
+        return data;
+    },
+
     async connect(payload) {
         const { data } = await api.post(
             'records/garmin/connect/',

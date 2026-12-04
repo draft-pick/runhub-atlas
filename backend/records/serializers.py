@@ -131,6 +131,9 @@ class GarminSyncStateSerializer(serializers.ModelSerializer):
             "sync_enabled",
             "initial_sync_completed",
 
+            # Manual sync request
+            "manual_sync_requested_at",
+
             # Sync status
             "status",
             "status_label",
