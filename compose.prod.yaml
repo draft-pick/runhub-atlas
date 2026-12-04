@@ -1,0 +1,4 @@
+services:
+  backend:
+    image: ghcr.io/draft-pick/runhub-atlas-backend:${ATLAS_IMAGE_TAG:-latest}
+    build: !reset null
