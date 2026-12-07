@@ -31,8 +31,14 @@
 
 @media (max-width: 767px) {
     .atlas-map-page {
-        height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px));
+        width: calc(100% - 24px);
+
+        height: calc(100dvh - var(--atlas-safe-top) - var(--atlas-bottom-navigation-height) - var(--atlas-safe-bottom) - 24px);
+
+        margin: 12px;
+        border-radius: 20px;
     }
+
 }
 
 

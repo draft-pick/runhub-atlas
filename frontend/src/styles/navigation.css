@@ -96,8 +96,10 @@
 
         min-height: calc(var(--atlas-bottom-navigation-height) + var(--atlas-safe-bottom));
 
-        padding: 6px 12px;
+        padding-top: 6px;
+        padding-right: calc(12px + var(--atlas-safe-right));
         padding-bottom: calc(6px + var(--atlas-safe-bottom));
+        padding-left: calc(12px + var(--atlas-safe-left));
 
         border-right: none;
         border-top: 1px solid var(--atlas-border);

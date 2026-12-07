@@ -425,5 +425,12 @@
             "title": "Save your key before closing the page",
             "description": "For security reasons, Garmin displays the generated key only once. Do not publish it or share it with others. If you lose your key, you will need to create a new one."
         }
+    },
+    "pwa": {
+        "offlineReady": "Atlas is ready",
+        "offlineReadyDescription": "App resources have been saved on your device.",
+        "updateAvailable": "A new version of Atlas is available",
+        "updateDescription": "Update the app to get the latest improvements.",
+        "update": "Update"
     }
 }

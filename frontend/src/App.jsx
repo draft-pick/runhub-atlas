@@ -1,4 +1,3 @@
-
 import {
     Routes,
     Route,
@@ -7,6 +6,8 @@ import {
 
 import { Flex, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+
+import PWAUpdate from '@/components/PWAUpdate';
 
 import WelcomePage from '@/pages/WelcomePage';
 import LoginPage from '@/pages/LoginPage';
@@ -43,45 +44,49 @@ function PlaceholderPage({ title }) {
 
 export default function App() {
     return (
-        <Routes>
-            {/* Public routes */}
-            <Route path="/" element={<WelcomePage />} />
-            <Route path="/login" element={<LoginPage />} />
+        <>
+            <PWAUpdate />
 
-            {/* Protected routes */}
-            <Route element={<ProtectedRoute />}>
+            <Routes>
+                {/* Public routes */}
+                <Route path="/" element={<WelcomePage />} />
+                <Route path="/login" element={<LoginPage />} />
 
-                {/* Initial setup */}
-                <Route
-                    path="/onboarding"
-                    element={<OnboardingPage />}
-                />
+                {/* Protected routes */}
+                <Route element={<ProtectedRoute />}>
 
-                {/* Main application */}
-                <Route element={<MainLayout />}>
-                    <Route path="/map" element={<MapPage />} />
-
-                    <Route path="/races" element={<RacesPage />} />
-
-                    <Route path="/records" element={<RecordsPage />} />
-
+                    {/* Initial setup */}
                     <Route
-                        path="/catalog"
-                        element={<RaceCatalogPage />}
+                        path="/onboarding"
+                        element={<OnboardingPage />}
                     />
 
-                    <Route
-                        path="/profile"
-                        element={<SettingsPage />}
-                    />
+                    {/* Main application */}
+                    <Route element={<MainLayout />}>
+                        <Route path="/map" element={<MapPage />} />
+
+                        <Route path="/races" element={<RacesPage />} />
+
+                        <Route path="/records" element={<RecordsPage />} />
+
+                        <Route
+                            path="/catalog"
+                            element={<RaceCatalogPage />}
+                        />
+
+                        <Route
+                            path="/profile"
+                            element={<SettingsPage />}
+                        />
+                    </Route>
                 </Route>
-            </Route>
 
-            {/* Fallback */}
-            <Route
-                path="*"
-                element={<Navigate to="/" replace />}
-            />
-        </Routes>
+                {/* Fallback */}
+                <Route
+                    path="*"
+                    element={<Navigate to="/" replace />}
+                />
+            </Routes>
+        </>
     );
 }

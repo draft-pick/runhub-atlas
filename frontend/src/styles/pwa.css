@@ -1,0 +1,40 @@
+.atlas-pwa-update-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 18px;
+
+    color: #101418;
+    background: #BDF550;
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: background 150ms ease;
+}
+
+.atlas-pwa-update-button:hover {
+    background: #CEF87A;
+}
+
+.atlas-pwa-update-button:active {
+    background: #A6DB39;
+}
+
+.atlas-pwa-update-button:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-pwa-update-button {
+        transition: none;
+    }
+}

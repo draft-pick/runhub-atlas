@@ -103,6 +103,9 @@
     .atlas-layout__content {
         width: 100%;
 
-        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        padding-top: var(--atlas-safe-top);
+        padding-right: var(--atlas-safe-right);
+        padding-bottom: calc(var(--atlas-bottom-navigation-height) + var(--atlas-safe-bottom));
+        padding-left: var(--atlas-safe-left);
     }
 }
