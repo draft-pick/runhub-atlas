@@ -1,0 +1,791 @@
+/* ============================================================
+   RACE GALLERY
+   ============================================================ */
+
+.race-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 16px;
+
+    color: var(--atlas-text);
+    background: var(--atlas-surface);
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 20px;
+
+    box-sizing: border-box;
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.race-gallery__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.race-gallery__heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.race-gallery__heading>svg {
+    flex-shrink: 0;
+
+    width: 20px;
+    height: 20px;
+
+    color: var(--atlas-primary);
+}
+
+.race-gallery__heading h3 {
+    margin: 0;
+
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.race-gallery__count {
+    flex-shrink: 0;
+
+    padding: 4px 8px;
+
+    color: var(--atlas-textSecondary);
+    background: var(--atlas-surfaceHover);
+
+    border-radius: 8px;
+
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   PHOTO DECK
+   ============================================================ */
+
+.race-gallery__deck {
+    position: relative;
+
+    isolation: isolate;
+
+    width: 100%;
+    max-width: 540px;
+
+    aspect-ratio: 1.12;
+
+    margin: 0 auto;
+
+    overflow: hidden;
+
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.race-gallery__active-card,
+.race-gallery__background-card {
+    position: absolute;
+
+    top: 12px;
+    right: 34px;
+    bottom: 20px;
+    left: 8px;
+
+    border-radius: 20px;
+
+    transform-origin: center;
+    will-change: transform;
+}
+
+
+/* ============================================================
+   BACKGROUND CARDS
+   ============================================================ */
+
+.race-gallery__background-card {
+    overflow: hidden;
+
+    background: var(--atlas-surfaceHover);
+
+    border: 2px solid var(--atlas-surface);
+
+    box-shadow:
+        0 4px 12px rgb(0 0 0 / 12%),
+        0 1px 3px rgb(0 0 0 / 8%);
+
+    pointer-events: none;
+}
+
+.race-gallery__background-card img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    filter: brightness(0.82);
+
+    pointer-events: none;
+}
+
+
+/* ============================================================
+   ACTIVE CARD
+   ============================================================ */
+
+.race-gallery__active-card {
+    z-index: 5;
+}
+
+.race-gallery__draggable {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    background: var(--atlas-surfaceHover);
+
+    border: 2px solid var(--atlas-surface);
+    border-radius: inherit;
+
+    box-shadow:
+        0 10px 24px rgb(0 0 0 / 18%),
+        0 2px 6px rgb(0 0 0 / 10%);
+
+    box-sizing: border-box;
+
+    cursor: grab;
+
+    touch-action: pan-y;
+}
+
+.race-gallery__draggable:active {
+    cursor: grabbing;
+}
+
+.race-gallery__photo-trigger {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+
+    border: 0;
+    border-radius: inherit;
+
+    cursor: inherit;
+
+    touch-action: pan-y;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.race-gallery__photo-trigger img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    pointer-events: none;
+
+    -webkit-user-drag: none;
+}
+
+.race-gallery__photo-trigger:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: -4px;
+}
+
+
+/* ============================================================
+   COVER BADGE
+   ============================================================ */
+
+.race-gallery__cover-badge {
+    position: absolute;
+
+    top: 12px;
+    left: 12px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    color: #ffffff;
+    background: rgb(16 20 24 / 65%);
+
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: 10px;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    pointer-events: none;
+}
+
+.race-gallery__cover-badge svg {
+    width: 13px;
+    height: 13px;
+
+    color: #bdf550;
+
+    fill: currentColor;
+}
+
+
+/* ============================================================
+   FULLSCREEN BUTTON
+   ============================================================ */
+
+.race-gallery__fullscreen {
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    padding: 0;
+
+    color: #ffffff;
+    background: rgb(16 20 24 / 60%);
+
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: 12px;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    cursor: pointer;
+
+    transition:
+        background 150ms ease,
+        transform 150ms ease;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.race-gallery__fullscreen svg {
+    width: 18px;
+    height: 18px;
+}
+
+.race-gallery__fullscreen:active {
+    transform: scale(0.92);
+}
+
+
+/* ============================================================
+   SLIDER NAVIGATION
+   ============================================================ */
+
+.race-gallery__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    width: 100%;
+    max-width: 540px;
+
+    margin: -8px auto 0;
+}
+
+.race-gallery__navigation .ant-btn {
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    color: var(--atlas-text);
+
+    font-size: 20px;
+}
+
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+
+.race-gallery__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.race-gallery__dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 14px;
+    min-height: 32px;
+
+    margin: 0;
+    padding: 0 2px;
+
+    background: transparent;
+    border: 0;
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.race-gallery__dot span {
+    display: block;
+
+    width: 6px;
+    height: 6px;
+
+    background: var(--atlas-textDisabled);
+
+    border-radius: 999px;
+}
+
+.race-gallery__dot.is-active span {
+    background: var(--atlas-primary);
+}
+
+.race-gallery__dot:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 2px;
+
+    border-radius: 6px;
+}
+
+.race-gallery__position {
+    margin-top: -18px;
+
+    color: var(--atlas-textSecondary);
+
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+
+    text-align: center;
+}
+
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+
+.race-gallery__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    min-height: 180px;
+
+    padding: 24px 16px;
+
+    color: var(--atlas-primary);
+    background: var(--atlas-surfaceHover);
+
+    border: 1px dashed var(--atlas-border);
+    border-radius: 16px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 150ms ease,
+        background 150ms ease;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+.race-gallery__empty .ant-empty {
+    margin: 0;
+}
+
+.race-gallery__empty .ant-empty-description {
+    color: var(--atlas-textSecondary);
+
+    font-size: 13px;
+}
+
+.race-gallery__empty>svg {
+    width: 22px;
+    height: 22px;
+}
+
+.race-gallery__empty:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   EDITING TOOLBAR
+   ============================================================ */
+
+.race-gallery__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 8px;
+
+    padding: 8px;
+
+    background: var(--atlas-surfaceHover);
+
+    border-radius: 14px;
+}
+
+.race-gallery__toolbar .ant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    font-size: 19px;
+
+    transition:
+        color 150ms ease,
+        background 150ms ease,
+        transform 150ms ease;
+}
+
+.race-gallery__toolbar .ant-btn:not(:disabled):active {
+    transform: scale(0.9);
+}
+
+.race-gallery__star.is-active,
+.race-gallery__star.is-active:disabled {
+    color: var(--atlas-primary);
+}
+
+.race-gallery__star.is-active svg {
+    fill: currentColor;
+}
+
+
+/* ============================================================
+   UPLOAD PROGRESS
+   ============================================================ */
+
+.race-gallery__upload-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    overflow: hidden;
+
+    padding: 12px;
+
+    background: var(--atlas-surfaceHover);
+
+    border-radius: 14px;
+}
+
+.race-gallery__upload-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.race-gallery__upload-header>span:not(.ant-spin) {
+    flex: 1;
+    min-width: 0;
+}
+
+.race-gallery__upload-header .ant-btn {
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+}
+
+.race-gallery__upload-progress .ant-progress {
+    margin: 0;
+}
+
+.race-gallery__filename {
+    display: block;
+
+    overflow: hidden;
+
+    color: var(--atlas-textSecondary);
+
+    font-size: 11px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   UPLOAD ERRORS
+   ============================================================ */
+
+.race-gallery__errors {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.race-gallery__error {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    padding: 10px 12px;
+
+    background: rgb(239 68 68 / 8%);
+
+    border: 1px solid rgb(239 68 68 / 18%);
+    border-radius: 10px;
+
+    font-size: 12px;
+
+    overflow-wrap: anywhere;
+}
+
+.race-gallery__error strong {
+    color: var(--atlas-error);
+
+    font-weight: 600;
+}
+
+.race-gallery__error span {
+    color: var(--atlas-textSecondary);
+}
+
+
+/* ============================================================
+   MAP MARKER SETTINGS
+   ============================================================ */
+
+.race-gallery__marker-settings {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding-top: 16px;
+
+    border-top: 1px solid var(--atlas-border);
+}
+
+.race-gallery__marker-settings>span {
+    color: var(--atlas-textSecondary);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.race-gallery__marker-settings .ant-segmented {
+    flex-shrink: 0;
+
+    padding: 4px;
+
+    background: var(--atlas-surfaceHover);
+
+    border-radius: 12px;
+}
+
+.race-gallery__marker-settings .ant-segmented-item {
+    border-radius: 8px;
+}
+
+.race-gallery__marker-settings .ant-segmented-item-label {
+    padding: 0;
+}
+
+.race-gallery__marker-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 36px;
+
+    font-size: 18px;
+}
+
+.race-gallery__marker-settings .ant-segmented-item-selected {
+    color: var(--atlas-primary);
+}
+
+
+/* ============================================================
+   DARK THEME
+   ============================================================ */
+
+[data-theme='dark'] .race-gallery__draggable {
+    box-shadow:
+        0 10px 28px rgb(0 0 0 / 40%),
+        0 2px 6px rgb(0 0 0 / 24%);
+}
+
+[data-theme='dark'] .race-gallery__background-card {
+    box-shadow:
+        0 4px 14px rgb(0 0 0 / 30%);
+}
+
+
+/* ============================================================
+   HOVER DEVICES
+   ============================================================ */
+
+@media (hover: hover) {
+    .race-gallery__empty:not(:disabled):hover {
+        border-color: var(--atlas-primary);
+    }
+
+    .race-gallery__fullscreen:hover {
+        background: rgb(16 20 24 / 85%);
+    }
+
+    .race-gallery__dot:hover span {
+        background: var(--atlas-primary);
+    }
+}
+
+
+/* ============================================================
+   SMALL MOBILE
+   ============================================================ */
+
+@media (max-width: 480px) {
+    .race-gallery {
+        gap: 12px;
+
+        padding: 12px;
+
+        border-radius: 16px;
+    }
+
+    .race-gallery__deck {
+        aspect-ratio: 0.96;
+    }
+
+    .race-gallery__active-card,
+    .race-gallery__background-card {
+        top: 10px;
+        right: 30px;
+        bottom: 20px;
+        left: 4px;
+
+        border-radius: 18px;
+    }
+
+    .race-gallery__heading h3 {
+        font-size: 15px;
+    }
+
+    .race-gallery__heading {
+        gap: 8px;
+    }
+
+    .race-gallery__cover-badge {
+        top: 10px;
+        left: 10px;
+    }
+
+    .race-gallery__fullscreen {
+        top: 10px;
+        right: 10px;
+    }
+
+    .race-gallery__toolbar {
+        padding: 6px;
+    }
+
+    .race-gallery__position {
+        margin-top: -12px;
+    }
+}
+
+
+/* ============================================================
+   DESKTOP
+   ============================================================ */
+
+@media (min-width: 768px) {
+    .race-gallery {
+        gap: 20px;
+
+        padding: 20px;
+    }
+
+    .race-gallery__deck {
+        aspect-ratio: 1.35;
+    }
+
+    .race-gallery__active-card,
+    .race-gallery__background-card {
+        top: 16px;
+        right: 44px;
+        bottom: 24px;
+        left: 12px;
+
+        border-radius: 24px;
+    }
+
+    .race-gallery__toolbar {
+        gap: 16px;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .race-gallery *,
+    .race-gallery *::before,
+    .race-gallery *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

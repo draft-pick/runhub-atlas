@@ -1,13 +1,23 @@
 from decimal import Decimal
 
+from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.db.models.deletion import ProtectedError
 from django.db.models.functions import ExtractYear
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.cache import add_never_cache_headers
 
 from rest_framework import status, viewsets
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import (
+    NotFound,
+    ValidationError,
+)
+from rest_framework.parsers import (
+    FormParser,
+    MultiPartParser,
+)
 from rest_framework.permissions import (
     AllowAny,
     BasePermission,
@@ -18,7 +28,13 @@ from rest_framework.views import APIView
 
 from accounts.models import AthleteProfile
 
-from .models import Race, RaceEdition, RaceParticipation
+from .models import (
+    Race,
+    RaceEdition,
+    RaceParticipation,
+    RaceParticipationPhoto,
+)
+
 from .serializers import (
     RaceSerializer,
     RaceEditionSerializer,
@@ -29,12 +45,37 @@ from .serializers import (
     RaceStatisticsSerializer,
     RaceStatusSerializer,
     GeocodingRequestSerializer,
+    RaceParticipationPhotoSerializer,
+    RacePhotoUploadSerializer,
+    RacePhotoReorderSerializer,
+    RacePhotoCoverRequestSerializer,
+    RaceMapMarkerTypeSerializer,
 )
 
 from races.services.geocoding import (
     GeocodingError,
     geocode_city,
 )
+
+from races.services.photo_processor import (
+    PhotoProcessingError,
+    PhotoTooLargeError,
+    PhotoInvalidFormatError,
+    PhotoInvalidImageError,
+)
+
+from races.services.photo_gallery import (
+    PhotoGalleryError,
+    PhotoLimitError,
+    PhotoNotFoundError,
+    PhotoOrderError,
+    PhotoPermissionError,
+    add_photo,
+    set_cover,
+    reorder_photos,
+    delete_photo,
+)
+
 
 # ============================================================
 # CONSTANTS
@@ -52,6 +93,12 @@ FUTURE_STATUSES = (
 )
 
 MARATHON_DISTANCE = Decimal("42195")
+
+PHOTO_VARIANTS = {
+    "image": "image",
+    "thumbnail": "thumbnail",
+    "marker": "marker_image",
+}
 
 
 # ============================================================
@@ -287,6 +334,113 @@ def map_participations(queryset):
 
 
 # ============================================================
+# PHOTO GALLERY HELPERS
+# ============================================================
+
+def get_owned_photo_participation(
+    user,
+    participation_id,
+):
+    return get_object_or_404(
+        participation_queryset(),
+        pk=participation_id,
+        athlete=user,
+    )
+
+
+def get_visible_photo_participation(
+    user,
+    participation_id,
+):
+    return get_object_or_404(
+        visible_participations(user),
+        pk=participation_id,
+    )
+
+
+def serialize_gallery(
+    participation_id,
+    user,
+    request,
+):
+    participation = get_object_or_404(
+        participation_queryset().prefetch_related(
+            "photos",
+        ),
+        pk=participation_id,
+        athlete=user,
+    )
+
+    serializer = RaceParticipationSerializer(
+        participation,
+        context={"request": request},
+    )
+
+    return {
+        "photos": serializer.data["photos"],
+        "photos_count": serializer.data["photos_count"],
+        "cover_photo": serializer.data["cover_photo"],
+        "map_marker_type": serializer.data[
+            "map_marker_type"
+        ],
+        "effective_map_marker_type": serializer.data[
+            "effective_map_marker_type"
+        ],
+    }
+
+
+def photo_error_response(error):
+    """
+    Преобразует ошибки сервисного слоя
+    в стабильные ответы API.
+    """
+
+    if isinstance(
+        error,
+        (PhotoNotFoundError, PhotoPermissionError),
+    ):
+        return Response(
+            {
+                "code": "photo_not_found",
+                "detail": str(error),
+            },
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if isinstance(error, PhotoTooLargeError):
+        return Response(
+            {
+                "code": "photo_too_large",
+                "detail": str(error),
+            },
+            status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+        )
+
+    if isinstance(error, PhotoLimitError):
+        code = "photo_limit_reached"
+
+    elif isinstance(error, PhotoInvalidFormatError):
+        code = "photo_invalid_format"
+
+    elif isinstance(error, PhotoInvalidImageError):
+        code = "photo_invalid_image"
+
+    elif isinstance(error, PhotoOrderError):
+        code = "photo_invalid_order"
+
+    else:
+        code = "photo_gallery_error"
+
+    return Response(
+        {
+            "code": code,
+            "detail": str(error),
+        },
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+# ============================================================
 # STATISTICS
 # ============================================================
 
@@ -423,7 +577,6 @@ class CatalogViewSet(viewsets.ModelViewSet):
 # RACES
 # ============================================================
 
-
 class RaceViewSet(CatalogViewSet):
     serializer_class = RaceSerializer
     permission_classes = [RacePermission]
@@ -521,6 +674,8 @@ class RaceParticipationViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = participation_queryset().filter(
             athlete=self.request.user,
+        ).prefetch_related(
+            "photos",
         )
 
         queryset = apply_participation_filters(
@@ -541,6 +696,332 @@ class RaceParticipationViewSet(viewsets.ModelViewSet):
 
 
 # ============================================================
+# PHOTO GALLERY
+# ============================================================
+
+class RacePhotoListView(APIView):
+    """
+    GET — просмотр доступной галереи.
+    POST — загрузка фотографии в собственную галерею.
+    """
+
+    parser_classes = [
+        MultiPartParser,
+        FormParser,
+    ]
+
+    def get_permissions(self):
+        if self.request.method in (
+            "GET",
+            "HEAD",
+            "OPTIONS",
+        ):
+            return [AllowAny()]
+
+        return [IsAuthenticated()]
+
+    def get(self, request, participation_id):
+        participation = get_visible_photo_participation(
+            request.user,
+            participation_id,
+        )
+
+        photos = participation.photos.all()
+
+        serializer = RaceParticipationPhotoSerializer(
+            photos,
+            many=True,
+            context={"request": request},
+        )
+
+        response = Response(serializer.data)
+
+        add_never_cache_headers(response)
+
+        return response
+
+    def post(self, request, participation_id):
+        get_owned_photo_participation(
+            request.user,
+            participation_id,
+        )
+
+        serializer = RacePhotoUploadSerializer(
+            data=request.data,
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            add_photo(
+                participation_id=participation_id,
+                athlete=request.user,
+                uploaded_file=(
+                    serializer.validated_data["image"]
+                ),
+            )
+
+        except (
+            PhotoGalleryError,
+            PhotoProcessingError,
+        ) as error:
+            return photo_error_response(error)
+
+        return Response(
+            serialize_gallery(
+                participation_id,
+                request.user,
+                request,
+            ),
+            status=status.HTTP_201_CREATED,
+        )
+
+
+# ============================================================
+# DELETE PHOTO
+# ============================================================
+
+class RacePhotoDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(
+        self,
+        request,
+        participation_id,
+        photo_id,
+    ):
+        try:
+            delete_photo(
+                participation_id=participation_id,
+                photo_id=photo_id,
+                athlete=request.user,
+            )
+
+        except PhotoGalleryError as error:
+            return photo_error_response(error)
+
+        return Response(
+            serialize_gallery(
+                participation_id,
+                request.user,
+                request,
+            ),
+            status=status.HTTP_200_OK,
+        )
+
+
+# ============================================================
+# PHOTO COVER
+# ============================================================
+
+class RacePhotoCoverView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, participation_id):
+        serializer = RacePhotoCoverRequestSerializer(
+            data=request.data,
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            set_cover(
+                participation_id=participation_id,
+                photo_id=(
+                    serializer.validated_data["photo_id"]
+                ),
+                athlete=request.user,
+            )
+
+        except PhotoGalleryError as error:
+            return photo_error_response(error)
+
+        return Response(
+            serialize_gallery(
+                participation_id,
+                request.user,
+                request,
+            ),
+        )
+
+
+# ============================================================
+# PHOTO REORDER
+# ============================================================
+
+class RacePhotoReorderView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, participation_id):
+        serializer = RacePhotoReorderSerializer(
+            data=request.data,
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            reorder_photos(
+                participation_id=participation_id,
+                athlete=request.user,
+                photo_ids=(
+                    serializer.validated_data["photo_ids"]
+                ),
+            )
+
+        except PhotoGalleryError as error:
+            return photo_error_response(error)
+
+        return Response(
+            serialize_gallery(
+                participation_id,
+                request.user,
+                request,
+            ),
+        )
+
+
+# ============================================================
+# MAP MARKER TYPE
+# ============================================================
+
+class RaceMapMarkerTypeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, participation_id):
+        serializer = RaceMapMarkerTypeSerializer(
+            data=request.data,
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        marker_type = serializer.validated_data[
+            "map_marker_type"
+        ]
+
+        with transaction.atomic():
+
+            # Сначала выполняем UPDATE для получения
+            # блокировки записи в SQLite.
+            updated = RaceParticipation.objects.filter(
+                pk=participation_id,
+                athlete=request.user,
+            ).update(
+                updated_at=timezone.now(),
+            )
+
+            if not updated:
+                raise NotFound(
+                    "Участие не найдено."
+                )
+
+            participation = get_owned_photo_participation(
+                request.user,
+                participation_id,
+            )
+
+            if (
+                marker_type
+                == RaceParticipation.MapMarkerType.PHOTO
+                and not participation.photos.exists()
+            ):
+                raise ValidationError({
+                    "code": "photo_required",
+                    "detail": (
+                        "Добавьте хотя бы одну фотографию."
+                    ),
+                })
+
+            if participation.map_marker_type != marker_type:
+                participation.map_marker_type = marker_type
+
+                participation.save(
+                    update_fields=[
+                        "map_marker_type",
+                        "updated_at",
+                    ],
+                )
+
+        return Response(
+            serialize_gallery(
+                participation_id,
+                request.user,
+                request,
+            ),
+        )
+
+
+# ============================================================
+# PROTECTED PHOTO DELIVERY
+# ============================================================
+
+class RacePhotoFileView(APIView):
+    """
+    Выдаёт изображение только при наличии
+    доступа к соответствующему участию.
+
+    Прямой доступ к файловому хранилищу
+    не предоставляется.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, photo_id, variant):
+        field_name = PHOTO_VARIANTS.get(variant)
+
+        if field_name is None:
+            raise Http404(
+                "Изображение не найдено."
+            )
+
+        visible_ids = visible_participations(
+            request.user,
+        ).order_by().values("pk")
+
+        photo = get_object_or_404(
+            RaceParticipationPhoto.objects.filter(
+                participation_id__in=visible_ids,
+            ),
+            pk=photo_id,
+        )
+
+        image_field = getattr(
+            photo,
+            field_name,
+        )
+
+        if not image_field.name:
+            raise Http404(
+                "Изображение не найдено."
+            )
+
+        try:
+            image_file = image_field.storage.open(
+                image_field.name,
+                mode="rb",
+            )
+
+        except FileNotFoundError as exc:
+            raise Http404(
+                "Изображение не найдено."
+            ) from exc
+
+        response = FileResponse(
+            image_file,
+            content_type="image/webp",
+            as_attachment=False,
+            filename=f"{photo.pk}-{variant}.webp",
+        )
+
+        # Не разрешаем браузеру и прокси хранить
+        # приватные изображения в HTTP-кеше.
+        add_never_cache_headers(response)
+
+        response["X-Content-Type-Options"] = "nosniff"
+
+        return response
+
+
+# ============================================================
 # GLOBAL MAP
 # ============================================================
 
@@ -557,11 +1038,16 @@ class RaceMapView(APIView):
             request.query_params,
         )
 
-        queryset = map_participations(queryset)
+        queryset = map_participations(
+            queryset,
+        ).prefetch_related(
+            "photos",
+        )
 
         serializer = RaceMapMarkerSerializer(
             queryset,
             many=True,
+            context={"request": request},
         )
 
         return Response(serializer.data)
@@ -629,10 +1115,10 @@ class RaceMapFiltersView(APIView):
             "years": years,
         })
 
+
 # ============================================================
 # UPCOMING RACES
 # ============================================================
-
 
 class UpcomingRaceView(APIView):
     permission_classes = [IsAuthenticated]
@@ -736,7 +1222,9 @@ class PublicRaceParticipationView(APIView):
             request.query_params,
         )
 
-        queryset = queryset.order_by(
+        queryset = queryset.prefetch_related(
+            "photos",
+        ).order_by(
             "-date",
             "-created_at",
             "-id",
@@ -745,6 +1233,7 @@ class PublicRaceParticipationView(APIView):
         serializer = PublicRaceParticipationSerializer(
             queryset,
             many=True,
+            context={"request": request},
         )
 
         return Response(serializer.data)
@@ -767,11 +1256,16 @@ class PublicRaceMapView(APIView):
             request.query_params,
         )
 
-        queryset = map_participations(queryset)
+        queryset = map_participations(
+            queryset,
+        ).prefetch_related(
+            "photos",
+        )
 
         serializer = RaceMapMarkerSerializer(
             queryset,
             many=True,
+            context={"request": request},
         )
 
         return Response(serializer.data)
@@ -812,6 +1306,10 @@ class PublicRaceStatisticsView(APIView):
 
         return Response(serializer.data)
 
+
+# ============================================================
+# GEOCODING
+# ============================================================
 
 class GeocodingView(APIView):
     permission_classes = [IsAuthenticated]

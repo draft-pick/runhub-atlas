@@ -1,4 +1,3 @@
-
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
@@ -15,6 +14,12 @@ from .views import (
     PublicRaceStatisticsView,
     RaceMapFiltersView,
     GeocodingView,
+    RacePhotoListView,
+    RacePhotoDetailView,
+    RacePhotoCoverView,
+    RacePhotoReorderView,
+    RaceMapMarkerTypeView,
+    RacePhotoFileView,
 )
 
 
@@ -92,6 +97,56 @@ urlpatterns = [
         GeocodingView.as_view(),
         name="race-geocoding",
     ),
+
+    # ========================================================
+    # PHOTO GALLERY
+    # ========================================================
+
+    # List and upload photos
+    path(
+        "participations/<int:participation_id>/photos/",
+        RacePhotoListView.as_view(),
+        name="participation-photos",
+    ),
+
+    # Set cover photo
+    path(
+        "participations/<int:participation_id>/photos/cover/",
+        RacePhotoCoverView.as_view(),
+        name="participation-photo-cover",
+    ),
+
+    # Reorder photos
+    path(
+        "participations/<int:participation_id>/photos/reorder/",
+        RacePhotoReorderView.as_view(),
+        name="participation-photo-reorder",
+    ),
+
+    # Delete photo
+    path(
+        "participations/<int:participation_id>/photos/<int:photo_id>/",
+        RacePhotoDetailView.as_view(),
+        name="participation-photo-detail",
+    ),
+
+    # Map marker type
+    path(
+        "participations/<int:participation_id>/map-marker-type/",
+        RaceMapMarkerTypeView.as_view(),
+        name="participation-map-marker-type",
+    ),
+
+    # Protected photo delivery
+    path(
+        "photos/<int:photo_id>/<str:variant>/",
+        RacePhotoFileView.as_view(),
+        name="photo-file",
+    ),
+
+    # ========================================================
+    # PUBLIC ATHLETE
+    # ========================================================
 
     # Public athlete participations
     path(

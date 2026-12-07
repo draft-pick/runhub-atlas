@@ -1,41 +1,107 @@
-
-/* RUNHUB ATLAS — RACE PARTICIPATION CARD */
+/* ============================================================
+   RUNHUB ATLAS — PARTICIPATION CARD
+   ============================================================ */
 
 .atlas-participation-card {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
     height: 100%;
 
+    overflow: hidden;
+    isolation: isolate;
+
     background: var(--atlas-surface);
+
     border: 1px solid var(--atlas-border);
     border-radius: 14px;
 
-    transition: border-color 180ms ease;
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease;
 }
 
-.atlas-participation-card:hover {
-    border-color: color-mix(
-        in srgb,
-        var(--race-color) 35%,
-        var(--atlas-border)
-    );
-}
+.atlas-participation-card>.ant-card-body {
+    position: relative;
+    z-index: 1;
 
-.atlas-participation-card .ant-card-body {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+
+    gap: 10px;
 
     height: 100%;
-    padding: 16px;
+
+    padding: 12px;
+
+    box-sizing: border-box;
 }
 
 
-/* Header */
+/* ============================================================
+   COVER PHOTO
+   ============================================================ */
+
+.atlas-participation-card__cover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 0;
+
+    height: 130px;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+.atlas-participation-card__cover img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    user-select: none;
+
+    -webkit-user-drag: none;
+
+    transition: transform 350ms ease;
+}
+
+.atlas-participation-card__cover-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(180deg,
+            rgb(0 0 0 / 18%) 0%,
+            color-mix(in srgb,
+                var(--atlas-surface) 35%,
+                transparent) 35%,
+            var(--atlas-surface) 100%);
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
 
 .atlas-participation-card__header {
     display: flex;
-    align-items: center;
-    gap: 12px;
+    align-items: flex-start;
+
+    gap: 4px;
+
+    width: 100%;
+    min-width: 0;
 }
+
+
+/* Status icon */
 
 .atlas-participation-card__icon {
     display: flex;
@@ -44,115 +110,474 @@
 
     flex-shrink: 0;
 
-    width: 24px;
-    height: 24px;
+    width: 30px;
+    height: 30px;
 
     color: var(--race-color);
+
+    background: color-mix(in srgb,
+            var(--race-color) 12%,
+            var(--atlas-surface));
+
+    border-radius: 9px;
 }
+
+
+/* Menu */
+
+.atlas-participation-card__header>.ant-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 28px;
+    min-width: 28px;
+    height: 30px;
+
+    padding: 0;
+
+    color: var(--atlas-text-secondary);
+
+    border-radius: 8px;
+}
+
+.atlas-participation-card--has-cover .atlas-participation-card__header>.ant-btn {
+    color: var(--atlas-text);
+
+    background: color-mix(in srgb,
+            var(--atlas-surface) 85%,
+            transparent);
+
+    backdrop-filter: blur(8px);
+}
+
+
+/* ============================================================
+   TIME BADGES
+   ============================================================ */
+
+.atlas-participation-card__times {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-direction: column;
+
+    flex: 1;
+
+    gap: 3px;
+
+    min-width: 0;
+    min-height: 30px;
+}
+
+.atlas-participation-card__time-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+
+    min-height: 21px;
+
+    padding: 2px 6px;
+
+    box-sizing: border-box;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+
+    white-space: nowrap;
+}
+
+.atlas-participation-card__time-badge>svg {
+    flex-shrink: 0;
+}
+
+
+/* Actual result */
+
+.atlas-participation-card__time-badge--result {
+    color: var(--atlas-text);
+
+    background: var(--atlas-surface);
+
+    border-color: var(--atlas-border);
+}
+
+
+/* Target time */
+
+.atlas-participation-card__time-badge--target {
+    color: var(--race-color);
+
+    background: color-mix(in srgb,
+            var(--race-color) 8%,
+            var(--atlas-surface));
+
+    border-color: color-mix(in srgb,
+            var(--race-color) 25%,
+            transparent);
+}
+
+
+/* ============================================================
+   RACE INFORMATION
+   ============================================================ */
 
 .atlas-participation-card__heading {
     display: flex;
     flex-direction: column;
-    gap: 4px;
 
-    flex: 1;
+    gap: 3px;
+
+    width: 100%;
     min-width: 0;
 }
 
 .atlas-participation-card__name {
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.4;
+    display: -webkit-box;
+
+    min-height: 36px;
+
+    margin: 0;
+
+    overflow: hidden;
 
     color: var(--atlas-text);
+
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 18px;
+
+    overflow-wrap: anywhere;
+
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.atlas-participation-card__location,
+.atlas-participation-card__date {
+    display: block;
+
+    min-width: 0;
+
+    overflow: hidden;
+
+    color: var(--atlas-text-secondary);
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   DISTANCE
+   ============================================================ */
+
+.atlas-participation-card__distance {
+    display: flex;
+    align-items: center;
+
+    margin-top: auto;
+
+    padding-top: 2px;
+}
+
+.atlas-participation-card__distance-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    max-width: 100%;
+    min-height: 26px;
+
+    padding: 4px 9px;
+
+    box-sizing: border-box;
+
+    color: var(--race-color);
+
+    background: color-mix(in srgb,
+            var(--race-color) 10%,
+            var(--atlas-surface));
+
+    border: 1px solid color-mix(in srgb,
+            var(--race-color) 20%,
+            transparent);
+
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.3;
 
     overflow-wrap: anywhere;
 }
 
-.atlas-participation-card__location {
-    font-size: 12px;
-    font-weight: 500;
 
-    color: var(--atlas-text-secondary);
-}
+/* ============================================================
+   GALLERY BUTTON
+   ============================================================ */
 
-.atlas-participation-card__header .ant-btn {
-    flex-shrink: 0;
-
-    width: 32px;
-    height: 32px;
-
-    color: var(--atlas-text-secondary);
-}
-
-
-/* Metrics */
-
-.atlas-participation-card__metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-
-    margin-top: auto;
-}
-
-.atlas-participation-card__metric {
+.atlas-participation-card__gallery-button {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
 
-    min-width: 0;
+    gap: 7px;
+
+    width: 100%;
+    min-height: 32px;
+
+    padding: 8px 0 0;
+
+    color: var(--atlas-text-secondary);
+
+    background: transparent;
+
+    border: none;
+    border-top: 1px solid var(--atlas-border);
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+
+    transition: color 180ms ease;
 }
 
-.atlas-participation-card__metric-value {
-    font-family: var(--atlas-heading-font-family);
-    font-size: 28px;
+.atlas-participation-card__gallery-button>svg {
+    flex-shrink: 0;
+}
+
+.atlas-participation-card__gallery-count {
+    color: var(--atlas-text-secondary);
+
+    font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    line-height: 1;
-
-    color: var(--atlas-text);
 }
 
-.atlas-participation-card__metric-value--accent {
-    color: var(--race-color);
-}
-
-.atlas-participation-card__metric-label {
-    font-size: 11px;
-    font-weight: 500;
-
-    color: var(--atlas-text-secondary);
+.atlas-participation-card__gallery-spacer {
+    flex: 1;
 }
 
 
-/* Mobile */
+/* ============================================================
+   GALLERY MODAL
+   ============================================================ */
 
-@media (max-width: 767px) {
-    .atlas-participation-card .ant-card-body {
-        gap: 14px;
+.atlas-participation-gallery-modal .race-gallery {
+    width: 100%;
+    min-width: 0;
+
+    padding: 8px 0 0;
+
+    box-sizing: border-box;
+
+    background: transparent;
+
+    border: none;
+
+    --atlas-textSecondary: var(--atlas-text-secondary);
+    --atlas-surfaceHover: var(--atlas-surface-hover);
+    --atlas-textDisabled: var(--atlas-text-disabled);
+}
+
+
+/* ============================================================
+   INTERACTION
+   ============================================================ */
+
+@media (hover: hover) {
+    .atlas-participation-card:hover {
+        border-color: color-mix(in srgb,
+                var(--race-color) 45%,
+                var(--atlas-border));
+    }
+
+    .atlas-participation-card:hover .atlas-participation-card__cover img {
+        transform: scale(1.05);
+    }
+
+    .atlas-participation-card__gallery-button:hover {
+        color: var(--atlas-primary);
+    }
+
+    .atlas-participation-card__gallery-button:hover .atlas-participation-card__gallery-count {
+        color: var(--atlas-primary);
+    }
+}
+
+.atlas-participation-card__gallery-button:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 3px;
+
+    border-radius: 6px;
+}
+
+
+/* ============================================================
+   DARK THEME
+   ============================================================ */
+
+[data-theme="dark"] .atlas-participation-card__cover-overlay {
+    background: linear-gradient(180deg,
+            rgb(0 0 0 / 20%) 0%,
+            color-mix(in srgb,
+                var(--atlas-surface) 40%,
+                transparent) 40%,
+            var(--atlas-surface) 100%);
+}
+
+
+/* ============================================================
+   DESKTOP
+   ============================================================ */
+
+@media (min-width: 768px) {
+    .atlas-participation-card>.ant-card-body {
+        gap: 12px;
+
         padding: 14px;
     }
 
-    .atlas-participation-card__header {
-        gap: 10px;
+    .atlas-participation-card__cover {
+        height: 150px;
     }
 
     .atlas-participation-card__name {
+        min-height: 40px;
+
         font-size: 14px;
+        line-height: 20px;
     }
 
-    .atlas-participation-card__metric-value {
-        font-size: 26px;
+    .atlas-participation-card__location,
+    .atlas-participation-card__date {
+        font-size: 12px;
     }
 
-    .atlas-participation-card__metrics {
-        gap: 8px;
+    .atlas-participation-card__time-badge {
+        font-size: 11px;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
     .atlas-participation-card {
+        border-radius: 12px;
+    }
+
+    .atlas-participation-card>.ant-card-body {
+        gap: 8px;
+
+        padding: 10px;
+    }
+
+    .atlas-participation-card__cover {
+        height: 120px;
+    }
+
+    .atlas-participation-card__icon {
+        width: 28px;
+        height: 28px;
+
+        border-radius: 8px;
+    }
+
+    .atlas-participation-card__header>.ant-btn {
+        width: 24px;
+        min-width: 24px;
+        height: 28px;
+    }
+
+    .atlas-participation-card__time-badge {
+        gap: 3px;
+
+        padding: 2px 5px;
+    }
+
+    .atlas-participation-card__distance-badge {
+        min-height: 24px;
+
+        padding: 3px 7px;
+
+        font-size: 11px;
+    }
+
+    .atlas-participation-card__gallery-button {
+        min-height: 30px;
+    }
+}
+
+
+/* ============================================================
+   SMALL MOBILE
+   ============================================================ */
+
+@media (max-width: 360px) {
+    .atlas-participation-card>.ant-card-body {
+        padding: 8px;
+    }
+
+    .atlas-participation-card__name {
+        font-size: 12px;
+    }
+
+    .atlas-participation-card__time-badge {
+        font-size: 9px;
+    }
+
+    .atlas-participation-card__time-badge>svg {
+        width: 10px;
+        height: 10px;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .atlas-participation-card,
+    .atlas-participation-card__cover img,
+    .atlas-participation-card__gallery-button {
         transition: none;
     }
+
+    .atlas-participation-card:hover .atlas-participation-card__cover img {
+        transform: none;
+    }
+}
+
+/* ============================================================
+   COVER LAYER FIX
+   ============================================================ */
+
+.atlas-participation-card__cover {
+    z-index: 0;
+}
+
+.atlas-participation-card__header,
+.atlas-participation-card__heading,
+.atlas-participation-card__distance,
+.atlas-participation-card__gallery-button {
+    position: relative;
+    z-index: 1;
 }

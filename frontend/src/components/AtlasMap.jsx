@@ -1,4 +1,3 @@
-
 import '@/config/maplibre';
 
 import { useCallback, useRef, useState } from 'react';
@@ -10,6 +9,11 @@ import ClusterMarker from '@/components/ClusterMarker';
 
 import { useTheme } from '@/hooks/useTheme';
 import { useMapClusters } from '@/hooks/useMapClusters';
+
+
+// ============================================================
+// CONFIGURATION
+// ============================================================
 
 const MAP_STYLES = {
     light: 'https://tiles.openfreemap.org/styles/positron',
@@ -25,6 +29,11 @@ const INITIAL_VIEW_STATE = {
 };
 
 const MAX_ZOOM = 19;
+
+
+// ============================================================
+// ATLAS MAP
+// ============================================================
 
 export default function AtlasMap({
     markers = [],
@@ -46,6 +55,11 @@ export default function AtlasMap({
         viewport.bounds,
         viewport.zoom,
     );
+
+
+    // ========================================================
+    // VIEWPORT
+    // ========================================================
 
     const updateViewport = useCallback(() => {
         const map = mapRef.current;
@@ -71,6 +85,11 @@ export default function AtlasMap({
         });
     }, []);
 
+
+    // ========================================================
+    // CLUSTER INTERACTION
+    // ========================================================
+
     const handleClusterClick = useCallback(
         (feature) => {
             const map = mapRef.current;
@@ -82,12 +101,14 @@ export default function AtlasMap({
             const properties = feature.properties;
 
             // Соревнования с одинаковыми координатами.
+
             if (properties.isGroup) {
                 onClusterClick?.(properties.markers);
                 return;
             }
 
             // Географический кластер.
+
             if (properties.cluster) {
                 const [longitude, latitude] =
                     feature.geometry.coordinates;
@@ -99,6 +120,7 @@ export default function AtlasMap({
 
                 // Если дальнейшее приближение невозможно,
                 // открываем список всех соревнований.
+
                 if (
                     expansionZoom > MAX_ZOOM ||
                     map.getZoom() >= MAX_ZOOM
@@ -133,6 +155,11 @@ export default function AtlasMap({
         ],
     );
 
+
+    // ========================================================
+    // RENDER
+    // ========================================================
+
     return (
         <Map
             ref={mapRef}
@@ -162,6 +189,11 @@ export default function AtlasMap({
 
                 const properties = feature.properties;
 
+
+                // ============================================
+                // CLUSTER MARKER
+                // ============================================
+
                 if (
                     properties.cluster ||
                     properties.isGroup
@@ -176,12 +208,18 @@ export default function AtlasMap({
                             longitude={longitude}
                             latitude={latitude}
                             count={properties.raceCount}
+                            photos={properties.photos ?? []}
                             onClick={() =>
                                 handleClusterClick(feature)
                             }
                         />
                     );
                 }
+
+
+                // ============================================
+                // INDIVIDUAL RACE MARKER
+                // ============================================
 
                 const marker = properties.marker;
 

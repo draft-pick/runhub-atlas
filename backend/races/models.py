@@ -1,4 +1,3 @@
-
 from decimal import Decimal
 
 from django.conf import settings
@@ -245,6 +244,10 @@ class RaceParticipation(models.Model):
         DNS = "dns", "Не стартовал"
         DNF = "dnf", "Не финишировал"
 
+    class MapMarkerType(models.TextChoices):
+        MARKER = "marker", "Маркер"
+        PHOTO = "photo", "Фото"
+
     STATUS_COLORS = {
         Status.WISHLIST: "#F59E0B",
         Status.PLANNED: "#3B82F6",
@@ -315,6 +318,13 @@ class RaceParticipation(models.Model):
 
     comment = models.TextField(blank=True)
 
+    map_marker_type = models.CharField(
+        max_length=10,
+        choices=MapMarkerType.choices,
+        default=MapMarkerType.MARKER,
+        verbose_name="Отображение на карте",
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -380,6 +390,15 @@ class RaceParticipation(models.Model):
                 ),
                 name="participation_finish_time_status",
             ),
+            models.CheckConstraint(
+                condition=Q(
+                    map_marker_type__in=[
+                        "marker",
+                        "photo",
+                    ]
+                ),
+                name="participation_valid_map_marker_type",
+            ),
         ]
 
     # --------------------------------------------------------
@@ -428,6 +447,7 @@ class RaceParticipation(models.Model):
                 errors["finish_time_seconds"] = (
                     "Время финиша должно быть больше нуля."
                 )
+
             elif self.status != self.Status.FINISHED:
                 errors["finish_time_seconds"] = (
                     "Время финиша доступно только "
@@ -514,3 +534,102 @@ class RaceParticipation(models.Model):
 
     def __str__(self):
         return f"{self.athlete.username} — {self.race.name}"
+
+
+# ============================================================
+# Фотографии участия в соревновании
+# ============================================================
+
+class RaceParticipationPhoto(models.Model):
+
+    MAX_PHOTOS = 10
+
+    participation = models.ForeignKey(
+        RaceParticipation,
+        on_delete=models.CASCADE,
+        related_name="photos",
+        verbose_name="Участие в соревновании",
+    )
+
+    # --------------------------------------------------------
+    # Изображения
+    # --------------------------------------------------------
+
+    image = models.FileField(
+        upload_to="races/photos/",
+        max_length=500,
+        verbose_name="Фотография",
+    )
+
+    thumbnail = models.FileField(
+        upload_to="races/thumbnails/",
+        max_length=500,
+        verbose_name="Миниатюра",
+    )
+
+    marker_image = models.FileField(
+        upload_to="races/markers/",
+        max_length=500,
+        verbose_name="Фотография для карты",
+    )
+
+    # --------------------------------------------------------
+    # Метаданные
+    # --------------------------------------------------------
+
+    width = models.PositiveIntegerField(
+        verbose_name="Ширина",
+    )
+
+    height = models.PositiveIntegerField(
+        verbose_name="Высота",
+    )
+
+    size_bytes = models.PositiveIntegerField(
+        verbose_name="Размер фотографии",
+    )
+
+    # --------------------------------------------------------
+    # Настройки галереи
+    # --------------------------------------------------------
+
+    position = models.PositiveSmallIntegerField(
+        default=0,
+        verbose_name="Порядок отображения",
+    )
+
+    is_cover = models.BooleanField(
+        default=False,
+        verbose_name="Обложка",
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        verbose_name = "Фотография соревнования"
+        verbose_name_plural = "Фотографии соревнований"
+
+        ordering = ["position", "pk"]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["participation"],
+                condition=Q(is_cover=True),
+                name="unique_participation_photo_cover",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    position__gte=0,
+                    position__lt=10,
+                ),
+                name="participation_photo_valid_position",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.participation} — "
+            f"Фото {self.position + 1}"
+        )

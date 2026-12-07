@@ -1,9 +1,76 @@
+import { useState } from 'react';
 
 import { Button, Card } from 'antd';
-import { FiX, FiChevronRight, FiFlag } from 'react-icons/fi';
+
+import {
+    FiX,
+    FiChevronRight,
+    FiFlag,
+} from 'react-icons/fi';
+
 import { useTranslation } from 'react-i18next';
 
 import { raceStatusColors } from '@/theme/tokens';
+
+
+// ============================================================
+// RACE THUMBNAIL
+// ============================================================
+
+function RaceThumbnail({
+    marker,
+    statusLabel,
+}) {
+    const [failedPhotoUrl, setFailedPhotoUrl] =
+        useState(null);
+
+    const photoUrl =
+        marker.cover_photo?.thumbnail_url ?? null;
+
+    const hasPhoto =
+        Boolean(photoUrl) &&
+        failedPhotoUrl !== photoUrl;
+
+    const className = [
+        'atlas-cluster-card__icon',
+        hasPhoto && 'atlas-cluster-card__icon--photo',
+    ]
+        .filter(Boolean)
+        .join(' ');
+
+    return (
+        <span
+            className={className}
+            role="img"
+            aria-label={statusLabel}
+        >
+            {hasPhoto ? (
+                <img
+                    key={photoUrl}
+                    className="atlas-cluster-card__photo"
+                    src={photoUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    onError={() =>
+                        setFailedPhotoUrl(photoUrl)
+                    }
+                />
+            ) : (
+                <FiFlag
+                    size={20}
+                    aria-hidden="true"
+                />
+            )}
+        </span>
+    );
+}
+
+
+// ============================================================
+// CLUSTER CARD
+// ============================================================
 
 export default function ClusterCard({
     markers = [],
@@ -32,8 +99,16 @@ export default function ClusterCard({
             (b.date || '').localeCompare(a.date || ''),
     );
 
+
+    // ========================================================
+    // RENDER
+    // ========================================================
+
     return (
         <Card className="atlas-cluster-card">
+
+            {/* Header */}
+
             <div className="atlas-cluster-card__header">
                 <div className="atlas-cluster-card__heading">
                     <FiFlag size={20} />
@@ -52,6 +127,9 @@ export default function ClusterCard({
                     aria-label={t('actions.close')}
                 />
             </div>
+
+
+            {/* Race list */}
 
             <div className="atlas-cluster-card__list">
                 {sortedMarkers.map((marker) => {
@@ -94,14 +172,17 @@ export default function ClusterCard({
                                 '--race-color': color,
                             }}
                         >
-                            <span
-                                className="atlas-cluster-card__icon"
-                                aria-label={t(
+                            {/* Race thumbnail */}
+
+                            <RaceThumbnail
+                                marker={marker}
+                                statusLabel={t(
                                     `raceStatus.${marker.status}`,
                                 )}
-                            >
-                                <FiFlag size={20} />
-                            </span>
+                            />
+
+
+                            {/* Race information */}
 
                             <span className="atlas-cluster-card__info">
                                 <span className="atlas-cluster-card__name">
@@ -116,6 +197,9 @@ export default function ClusterCard({
                                     {athleteName}
                                 </span>
                             </span>
+
+
+                            {/* Navigation arrow */}
 
                             <FiChevronRight
                                 size={18}

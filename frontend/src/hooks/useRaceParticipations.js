@@ -1,4 +1,3 @@
-
 import {
     useCallback,
     useEffect,
@@ -7,11 +6,21 @@ import {
 
 import { racesApi } from '@/api/races';
 
+
+// ============================================================
+// HOOK
+// ============================================================
+
 export function useRaceParticipations() {
     const [participations, setParticipations] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState(null);
+
+
+    // ========================================================
+    // LOAD PARTICIPATIONS
+    // ========================================================
 
     const loadParticipations = useCallback(async () => {
         setIsLoading(true);
@@ -36,6 +45,11 @@ export function useRaceParticipations() {
         loadParticipations();
     }, [loadParticipations]);
 
+
+    // ========================================================
+    // CREATE PARTICIPATION
+    // ========================================================
+
     const createParticipation = useCallback(
         async (payload) => {
             setIsSaving(true);
@@ -56,6 +70,11 @@ export function useRaceParticipations() {
         },
         [],
     );
+
+
+    // ========================================================
+    // UPDATE PARTICIPATION
+    // ========================================================
 
     const updateParticipation = useCallback(
         async (id, payload) => {
@@ -84,6 +103,62 @@ export function useRaceParticipations() {
         [],
     );
 
+
+    // ========================================================
+    // UPDATE PARTICIPATION GALLERY
+    // ========================================================
+
+    const updateParticipationGallery = useCallback(
+        (participation) => {
+            if (!participation?.id) {
+                return;
+            }
+
+            setParticipations((previous) =>
+                previous.map((item) => {
+                    if (item.id !== participation.id) {
+                        return item;
+                    }
+
+                    return {
+                        ...item,
+
+                        photos:
+                            participation.photos
+                            ?? item.photos
+                            ?? [],
+
+                        photos_count:
+                            participation.photos_count
+                            ?? item.photos_count
+                            ?? 0,
+
+                        cover_photo:
+                            participation.cover_photo !== undefined
+                                ? participation.cover_photo
+                                : item.cover_photo ?? null,
+
+                        map_marker_type:
+                            participation.map_marker_type
+                            ?? item.map_marker_type
+                            ?? 'marker',
+
+                        effective_map_marker_type:
+                            participation.effective_map_marker_type
+                            ?? item.effective_map_marker_type
+                            ?? 'marker',
+                    };
+                }),
+            );
+        },
+        [],
+    );
+
+
+    // ========================================================
+    // DELETE PARTICIPATION
+    // ========================================================
+
     const deleteParticipation = useCallback(
         async (id) => {
             setIsSaving(true);
@@ -103,14 +178,21 @@ export function useRaceParticipations() {
         [],
     );
 
+
+    // ========================================================
+    // PUBLIC API
+    // ========================================================
+
     return {
         participations,
         isLoading,
         isSaving,
         error,
+
         loadParticipations,
         createParticipation,
         updateParticipation,
+        updateParticipationGallery,
         deleteParticipation,
     };
 }

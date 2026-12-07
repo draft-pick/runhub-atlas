@@ -1,10 +1,15 @@
-
 from copy import copy
 
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import Race, RaceEdition, RaceParticipation
+from .models import (
+    Race,
+    RaceEdition,
+    RaceParticipation,
+    RaceParticipationPhoto,
+)
 
 
 # ============================================================
@@ -78,7 +83,6 @@ class RaceShortSerializer(serializers.ModelSerializer):
 # ============================================================
 # RACE
 # ============================================================
-
 
 class RaceSerializer(ValidatedModelSerializer):
 
@@ -209,12 +213,232 @@ class RaceEditionSerializer(ValidatedModelSerializer):
             "updated_at",
         )
 
+
+# ============================================================
+# PHOTO URL HELPERS
+# ============================================================
+
+def build_photo_url(photo, variant):
+    """
+    Формирует URL защищённого API.
+
+    Прямые пути файлового хранилища
+    не передаются клиенту.
+    """
+
+    return (
+        f"/api/races/photos/"
+        f"{photo.pk}/"
+        f"{variant}/"
+    )
+
+
+def get_participation_photos(participation):
+    """
+    Использует prefetched фотографии, если они
+    уже были загружены вместе с участием.
+    """
+
+    return list(
+        participation.photos.all()
+    )
+
+
+def get_participation_cover(participation):
+    """
+    Возвращает обложку участия.
+
+    Если обложка не назначена, используется
+    первая фотография галереи.
+    """
+
+    photos = get_participation_photos(
+        participation,
+    )
+
+    if not photos:
+        return None
+
+    return next(
+        (
+            photo
+            for photo in photos
+            if photo.is_cover
+        ),
+        photos[0],
+    )
+
+
+# ============================================================
+# RACE PARTICIPATION PHOTO
+# ============================================================
+
+class RaceParticipationPhotoSerializer(
+    serializers.ModelSerializer
+):
+
+    image_url = serializers.SerializerMethodField()
+
+    thumbnail_url = serializers.SerializerMethodField()
+
+    marker_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = RaceParticipationPhoto
+
+        fields = (
+            "id",
+            "participation",
+
+            "image_url",
+            "thumbnail_url",
+            "marker_url",
+
+            "width",
+            "height",
+            "size_bytes",
+
+            "position",
+            "is_cover",
+
+            "created_at",
+        )
+
+        read_only_fields = fields
+
+    def get_image_url(self, obj):
+        return build_photo_url(
+            obj,
+            "image",
+        )
+
+    def get_thumbnail_url(self, obj):
+        return build_photo_url(
+            obj,
+            "thumbnail",
+        )
+
+    def get_marker_url(self, obj):
+        return build_photo_url(
+            obj,
+            "marker",
+        )
+
+
+# ============================================================
+# RACE PHOTO COVER
+# ============================================================
+
+class RacePhotoCoverSerializer(
+    serializers.ModelSerializer
+):
+
+    thumbnail_url = serializers.SerializerMethodField()
+
+    marker_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = RaceParticipationPhoto
+
+        fields = (
+            "id",
+            "thumbnail_url",
+            "marker_url",
+        )
+
+        read_only_fields = fields
+
+    def get_thumbnail_url(self, obj):
+        return build_photo_url(
+            obj,
+            "thumbnail",
+        )
+
+    def get_marker_url(self, obj):
+        return build_photo_url(
+            obj,
+            "marker",
+        )
+
+
+# ============================================================
+# PHOTO UPLOAD
+# ============================================================
+
+class RacePhotoUploadSerializer(serializers.Serializer):
+
+    image = serializers.FileField(
+        allow_empty_file=False,
+        write_only=True,
+    )
+
+    def validate_image(self, value):
+        if value.size > settings.RACE_PHOTO_MAX_UPLOAD_SIZE:
+            raise serializers.ValidationError(
+                "Размер фотографии превышает допустимый лимит.",
+                code="photo_too_large",
+            )
+
+        return value
+
+
+# ============================================================
+# PHOTO REORDER
+# ============================================================
+
+class RacePhotoReorderSerializer(serializers.Serializer):
+
+    photo_ids = serializers.ListField(
+        child=serializers.IntegerField(
+            min_value=1,
+        ),
+        allow_empty=True,
+        max_length=RaceParticipationPhoto.MAX_PHOTOS,
+    )
+
+    def validate_photo_ids(self, value):
+        if len(value) != len(set(value)):
+            raise serializers.ValidationError(
+                "Идентификаторы фотографий не должны повторяться.",
+                code="duplicate_photo_ids",
+            )
+
+        return value
+
+
+# ============================================================
+# PHOTO COVER REQUEST
+# ============================================================
+
+class RacePhotoCoverRequestSerializer(
+    serializers.Serializer
+):
+
+    photo_id = serializers.IntegerField(
+        min_value=1,
+    )
+
+
+# ============================================================
+# MAP MARKER TYPE REQUEST
+# ============================================================
+
+class RaceMapMarkerTypeSerializer(
+    serializers.Serializer
+):
+
+    map_marker_type = serializers.ChoiceField(
+        choices=RaceParticipation.MapMarkerType.choices,
+    )
+
+
 # ============================================================
 # RACE PARTICIPATION BASE
 # ============================================================
 
-
-class RaceParticipationBaseSerializer(ValidatedModelSerializer):
+class RaceParticipationBaseSerializer(
+    ValidatedModelSerializer
+):
 
     athlete_details = AthleteShortSerializer(
         source="athlete",
@@ -288,12 +512,69 @@ class RaceParticipationBaseSerializer(ValidatedModelSerializer):
 
 
 # ============================================================
+# RACE GALLERY SERIALIZER MIXIN
+# ============================================================
+
+class RaceGallerySerializerMixin:
+
+    def get_photos(self, obj):
+        photos = get_participation_photos(obj)
+
+        return RaceParticipationPhotoSerializer(
+            photos,
+            many=True,
+            context=self.context,
+        ).data
+
+    def get_photos_count(self, obj):
+        return len(
+            get_participation_photos(obj)
+        )
+
+    def get_cover_photo(self, obj):
+        cover = get_participation_cover(obj)
+
+        if cover is None:
+            return None
+
+        return RacePhotoCoverSerializer(
+            cover,
+            context=self.context,
+        ).data
+
+    def get_effective_map_marker_type(self, obj):
+        if (
+            obj.map_marker_type
+            != RaceParticipation.MapMarkerType.PHOTO
+        ):
+            return RaceParticipation.MapMarkerType.MARKER
+
+        cover = get_participation_cover(obj)
+
+        if cover is None:
+            return RaceParticipation.MapMarkerType.MARKER
+
+        return RaceParticipation.MapMarkerType.PHOTO
+
+
+# ============================================================
 # PRIVATE RACE PARTICIPATION
 # ============================================================
 
 class RaceParticipationSerializer(
-    RaceParticipationBaseSerializer
+    RaceGallerySerializerMixin,
+    RaceParticipationBaseSerializer,
 ):
+
+    photos = serializers.SerializerMethodField()
+
+    photos_count = serializers.SerializerMethodField()
+
+    cover_photo = serializers.SerializerMethodField()
+
+    effective_map_marker_type = (
+        serializers.SerializerMethodField()
+    )
 
     class Meta:
         model = RaceParticipation
@@ -333,6 +614,13 @@ class RaceParticipationSerializer(
             "latitude",
             "longitude",
 
+            "photos",
+            "photos_count",
+            "cover_photo",
+
+            "map_marker_type",
+            "effective_map_marker_type",
+
             "is_finished",
 
             "created_at",
@@ -342,6 +630,14 @@ class RaceParticipationSerializer(
         read_only_fields = (
             "id",
             "athlete",
+
+            "photos",
+            "photos_count",
+            "cover_photo",
+
+            "map_marker_type",
+            "effective_map_marker_type",
+
             "created_at",
             "updated_at",
         )
@@ -352,8 +648,19 @@ class RaceParticipationSerializer(
 # ============================================================
 
 class PublicRaceParticipationSerializer(
-    RaceParticipationBaseSerializer
+    RaceGallerySerializerMixin,
+    RaceParticipationBaseSerializer,
 ):
+
+    photos = serializers.SerializerMethodField()
+
+    photos_count = serializers.SerializerMethodField()
+
+    cover_photo = serializers.SerializerMethodField()
+
+    effective_map_marker_type = (
+        serializers.SerializerMethodField()
+    )
 
     class Meta:
         model = RaceParticipation
@@ -380,6 +687,13 @@ class PublicRaceParticipationSerializer(
             "latitude",
             "longitude",
 
+            "photos",
+            "photos_count",
+            "cover_photo",
+
+            "map_marker_type",
+            "effective_map_marker_type",
+
             "is_finished",
         )
 
@@ -391,8 +705,17 @@ class PublicRaceParticipationSerializer(
 # ============================================================
 
 class RaceMapMarkerSerializer(
-    RaceParticipationBaseSerializer
+    RaceGallerySerializerMixin,
+    RaceParticipationBaseSerializer,
 ):
+
+    photos_count = serializers.SerializerMethodField()
+
+    cover_photo = serializers.SerializerMethodField()
+
+    effective_map_marker_type = (
+        serializers.SerializerMethodField()
+    )
 
     class Meta:
         model = RaceParticipation
@@ -414,6 +737,12 @@ class RaceMapMarkerSerializer(
 
             "latitude",
             "longitude",
+
+            "photos_count",
+            "cover_photo",
+
+            "map_marker_type",
+            "effective_map_marker_type",
         )
 
         read_only_fields = fields
@@ -456,7 +785,9 @@ class UpcomingRaceSerializer(
 # YEARLY STATISTICS
 # ============================================================
 
-class RaceYearStatisticsSerializer(serializers.Serializer):
+class RaceYearStatisticsSerializer(
+    serializers.Serializer
+):
 
     year = serializers.IntegerField()
 
@@ -520,6 +851,7 @@ class RaceStatusSerializer(serializers.Serializer):
 # ============================================================
 
 class GeocodingRequestSerializer(serializers.Serializer):
+
     country = serializers.CharField(
         max_length=100,
         trim_whitespace=True,

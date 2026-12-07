@@ -1,5 +1,5 @@
-
 import { useMemo, useState } from 'react';
+
 import {
     Alert,
     App,
@@ -8,6 +8,7 @@ import {
     Input,
     Segmented,
 } from 'antd';
+
 import {
     FiPlus,
     FiSearch,
@@ -17,7 +18,9 @@ import {
     FiHeart,
     FiRefreshCw,
 } from 'react-icons/fi';
+
 import { motion, useReducedMotion } from 'motion/react';
+
 import { useTranslation } from 'react-i18next';
 
 import AtlasLoader from '@/components/AtlasLoader';
@@ -33,12 +36,22 @@ import useMinimumLoading from '@/hooks/useMinimumLoading';
 import '@/styles/races.css';
 import '@/styles/race-participation-card.css';
 
+
+// ============================================================
+// CATEGORIES
+// ============================================================
+
 const CATEGORIES = {
     all: null,
     upcoming: ['planned'],
     past: ['finished', 'dns', 'dnf'],
     wishlist: ['wishlist'],
 };
+
+
+// ============================================================
+// STAT CARD
+// ============================================================
 
 function StatCard({ icon: Icon, label, value, color }) {
     return (
@@ -63,9 +76,16 @@ function StatCard({ icon: Icon, label, value, color }) {
     );
 }
 
+
+// ============================================================
+// RACES PAGE
+// ============================================================
+
 export default function RacesPage() {
     const { t } = useTranslation();
+
     const { message, modal } = App.useApp();
+
     const reduceMotion = useReducedMotion();
 
     const [search, setSearch] = useState('');
@@ -100,10 +120,12 @@ export default function RacesPage() {
         loadParticipations,
         createParticipation,
         updateParticipation,
+        updateParticipationGallery,
         deleteParticipation,
     } = useRaceParticipations();
 
     const showLoader = useMinimumLoading(isLoading);
+
 
     // ========================================================
     // PARTICIPATION ACTIONS
@@ -203,6 +225,7 @@ export default function RacesPage() {
         });
     };
 
+
     // ========================================================
     // RACE CREATION ACTIONS
     // ========================================================
@@ -253,6 +276,7 @@ export default function RacesPage() {
         }
     };
 
+
     // ========================================================
     // STATISTICS
     // ========================================================
@@ -282,12 +306,14 @@ export default function RacesPage() {
         );
     }, [participations]);
 
+
     // ========================================================
     // FILTERING
     // ========================================================
 
     const filteredParticipations = useMemo(() => {
         const query = search.trim().toLowerCase();
+
         const statuses = CATEGORIES[category];
 
         return participations.filter((participation) => {
@@ -317,6 +343,7 @@ export default function RacesPage() {
             return searchableText.includes(query);
         });
     }, [participations, search, category]);
+
 
     // ========================================================
     // GROUPING
@@ -374,6 +401,7 @@ export default function RacesPage() {
         },
     ];
 
+
     // ========================================================
     // RENDER
     // ========================================================
@@ -404,6 +432,7 @@ export default function RacesPage() {
                     }
                 />
             </header>
+
 
             {/* Loading */}
 
@@ -460,6 +489,7 @@ export default function RacesPage() {
                         />
                     </div>
 
+
                     {/* Search and categories */}
 
                     <div className="atlas-races-page__toolbar">
@@ -482,6 +512,7 @@ export default function RacesPage() {
                             block
                         />
                     </div>
+
 
                     {/* Empty state */}
 
@@ -555,16 +586,12 @@ export default function RacesPage() {
                                                     >
                                                         <RaceParticipationCard
                                                             participation={participation}
-                                                            onEdit={() =>
-                                                                handleEdit(
-                                                                    participation,
-                                                                )
+                                                            editable
+                                                            onChange={
+                                                                updateParticipationGallery
                                                             }
-                                                            onDelete={() =>
-                                                                handleDelete(
-                                                                    participation,
-                                                                )
-                                                            }
+                                                            onEdit={handleEdit}
+                                                            onDelete={handleDelete}
                                                         />
                                                     </motion.div>
                                                 ),
@@ -578,6 +605,7 @@ export default function RacesPage() {
                 </>
             )}
 
+
             {/* Participation drawer */}
 
             <RaceParticipationDrawer
@@ -589,6 +617,7 @@ export default function RacesPage() {
                 onCreateRace={handleOpenRaceCreate}
                 createdRace={createdRace}
             />
+
 
             {/* Race creation drawer */}
 

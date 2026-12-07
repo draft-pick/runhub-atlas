@@ -1,4 +1,3 @@
-
 import os
 
 from pathlib import Path
@@ -264,6 +263,88 @@ STATIC_ROOT = Path(
         "DJANGO_STATIC_ROOT",
         str(BASE_DIR / "staticfiles"),
     )
+)
+
+
+# ============================================================
+# PRIVATE MEDIA FILES
+# ============================================================
+
+MEDIA_ROOT = Path(
+    os.getenv(
+        "DJANGO_MEDIA_ROOT",
+        str(BASE_DIR / "media"),
+    )
+)
+
+# Этот URL не публикуется напрямую через Django или Nginx.
+# Доступ к фотографиям предоставляется через защищённый API.
+MEDIA_URL = "/private-media/"
+
+STORAGES = {
+    "default": {
+        "BACKEND": (
+            "django.core.files.storage.FileSystemStorage"
+        ),
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+        ),
+    },
+}
+
+FILE_UPLOAD_PERMISSIONS = 0o640
+
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o750
+
+
+# ============================================================
+# FILE UPLOADS
+# ============================================================
+
+# Файлы больше 1 МБ временно записываются на диск.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+
+# Ограничение размера обычных данных запроса.
+# Не является ограничением размера загружаемого файла.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+
+
+# ============================================================
+# RACE PHOTO GALLERY
+# ============================================================
+
+# Максимальный размер входного файла — 10 МБ.
+RACE_PHOTO_MAX_UPLOAD_SIZE = 10 * 1024 * 1024
+
+# Защита от чрезмерно больших декодированных изображений.
+RACE_PHOTO_MAX_PIXELS = 20_000_000
+
+# Максимальная сторона основной фотографии.
+RACE_PHOTO_MAX_DIMENSION = 1920
+
+# Максимальная сторона миниатюры.
+RACE_PHOTO_THUMBNAIL_SIZE = 480
+
+# Размер квадратной фотографии для карты.
+RACE_PHOTO_MARKER_SIZE = 128
+
+# Качество WebP.
+RACE_PHOTO_WEBP_QUALITY = 82
+
+RACE_PHOTO_THUMBNAIL_QUALITY = 78
+
+RACE_PHOTO_MARKER_QUALITY = 80
+
+# Скорость и степень сжатия WebP: от 0 до 6.
+RACE_PHOTO_WEBP_METHOD = 4
+
+# Допустимые форматы входных изображений.
+RACE_PHOTO_ALLOWED_FORMATS = (
+    "JPEG",
+    "PNG",
+    "WEBP",
 )
 
 

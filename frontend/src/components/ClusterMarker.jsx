@@ -1,4 +1,4 @@
-
+import '@/styles/photo-cluster.css';
 import { Marker } from 'react-map-gl/maplibre';
 import { motion, useReducedMotion } from 'motion/react';
 

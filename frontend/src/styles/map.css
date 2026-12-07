@@ -118,6 +118,127 @@
 
 
 /* ============================================================
+   RUNHUB ATLAS — PHOTO MARKERS
+   ============================================================ */
+
+.atlas-race-marker--photo {
+    transform-origin: bottom center;
+}
+
+
+/* Photo marker body */
+
+.atlas-race-marker--photo .atlas-race-marker__body {
+    width: 56px;
+    height: 56px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    background: var(--atlas-surface);
+
+    border: 3px solid var(--marker-color);
+    border-radius: 14px;
+
+    box-shadow:
+        0 4px 12px rgb(0 0 0 / 24%),
+        0 0 0 2px var(--atlas-surface);
+
+    transition: box-shadow 180ms ease;
+}
+
+
+/* Photo */
+
+.atlas-race-marker__photo {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 10px;
+
+    user-select: none;
+    pointer-events: none;
+
+    -webkit-user-drag: none;
+
+    transition: transform 200ms ease;
+}
+
+
+/* Photo marker pointer */
+
+.atlas-race-marker--photo .atlas-race-marker__pointer {
+    width: 16px;
+    height: 11px;
+
+    margin-top: -1px;
+}
+
+
+/* Photo marker interaction */
+
+@media (hover: hover) {
+    .atlas-race-marker--photo:hover {
+        transform: scale(1.08);
+    }
+
+    .atlas-race-marker--photo:hover .atlas-race-marker__body {
+        box-shadow:
+            0 6px 20px rgb(0 0 0 / 28%),
+            0 0 0 2px var(--atlas-surface),
+            0 0 16px color-mix(in srgb,
+                var(--marker-color) 35%,
+                transparent);
+    }
+
+    .atlas-race-marker--photo:hover .atlas-race-marker__photo {
+        transform: scale(1.06);
+    }
+}
+
+.atlas-race-marker--photo:active {
+    transform: scale(0.95);
+}
+
+.atlas-race-marker--photo:focus-visible {
+    border-radius: 16px;
+}
+
+
+/* Dark theme */
+
+[data-theme="dark"] .atlas-race-marker--photo .atlas-race-marker__body {
+    box-shadow:
+        0 4px 16px rgb(0 0 0 / 45%),
+        0 0 0 2px var(--atlas-surface);
+}
+
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .atlas-race-marker--photo,
+    .atlas-race-marker--photo .atlas-race-marker__body,
+    .atlas-race-marker__photo {
+        transition: none;
+    }
+
+    .atlas-race-marker--photo:hover,
+    .atlas-race-marker--photo:active,
+    .atlas-race-marker--photo:hover .atlas-race-marker__photo {
+        transform: none;
+    }
+}
+
+
+/* ============================================================
    RUNHUB ATLAS — RACE CARD
    ============================================================ */
 
@@ -480,7 +601,6 @@
         transition: none;
     }
 }
-
 
 
 /* ============================================================

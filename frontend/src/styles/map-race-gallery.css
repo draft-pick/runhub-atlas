@@ -1,0 +1,236 @@
+/* ============================================================
+   RUNHUB ATLAS — MAP RACE GALLERY
+   ============================================================ */
+
+.atlas-race-card__gallery {
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ============================================================
+   GALLERY TOGGLE
+   ============================================================ */
+
+.atlas-race-card__gallery-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    width: 100%;
+    min-height: 48px;
+
+    padding: 10px 12px;
+
+    color: var(--atlas-text);
+    background: var(--atlas-background);
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+.atlas-race-card__gallery-toggle--expanded {
+    background: var(--atlas-surface-hover);
+    border-color: var(--atlas-border);
+}
+
+
+/* Gallery information */
+
+.atlas-race-card__gallery-info {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.atlas-race-card__gallery-info>svg {
+    flex-shrink: 0;
+
+    color: var(--atlas-primary);
+}
+
+.atlas-race-card__gallery-label {
+    overflow: hidden;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Photo counter */
+
+.atlas-race-card__gallery-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-width: 24px;
+    height: 24px;
+
+    padding: 0 6px;
+
+    color: var(--atlas-primary);
+
+    background: color-mix(in srgb,
+            var(--atlas-primary) 12%,
+            transparent);
+
+    border-radius: 7px;
+
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Chevron */
+
+.atlas-race-card__gallery-chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 24px;
+    height: 24px;
+
+    color: var(--atlas-text-secondary);
+}
+
+
+/* ============================================================
+   GALLERY CONTENT
+   ============================================================ */
+
+.atlas-race-card__gallery-content {
+    width: 100%;
+    min-width: 0;
+}
+
+.atlas-race-card__gallery-content .race-gallery {
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px 0 0;
+
+    box-sizing: border-box;
+
+    gap: 12px;
+
+    background: transparent;
+    border: none;
+
+    --atlas-textSecondary: var(--atlas-text-secondary);
+    --atlas-surfaceHover: var(--atlas-surface-hover);
+    --atlas-textDisabled: var(--atlas-text-disabled);
+}
+
+
+/* Hide duplicate gallery header */
+
+.atlas-race-card__gallery-content .race-gallery__header {
+    display: none;
+}
+
+
+/* Photo deck */
+
+.atlas-race-card__gallery-content .race-gallery__deck {
+    max-width: 100%;
+
+    aspect-ratio: 1.15;
+}
+
+
+/* ============================================================
+   LOADING & ERROR
+   ============================================================ */
+
+.atlas-race-card__gallery-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 160px;
+
+    color: var(--atlas-primary);
+}
+
+.atlas-race-card__gallery-content>.ant-alert {
+    margin-top: 12px;
+
+    border-radius: 12px;
+}
+
+
+/* ============================================================
+   INTERACTION
+   ============================================================ */
+
+@media (hover: hover) {
+    .atlas-race-card__gallery-toggle:hover {
+        background: var(--atlas-surface-hover);
+        border-color: var(--atlas-border);
+    }
+}
+
+.atlas-race-card__gallery-toggle:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 3px;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
+    .atlas-race-card__gallery-toggle {
+        min-height: 48px;
+
+        padding: 8px 10px;
+    }
+
+    .atlas-race-card__gallery-content .race-gallery {
+        padding-top: 12px;
+    }
+
+    .atlas-race-card__gallery-content .race-gallery__deck {
+        aspect-ratio: 1.05;
+    }
+
+    .atlas-race-card__gallery-loading {
+        min-height: 140px;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-race-card__gallery-toggle {
+        transition: none;
+    }
+}

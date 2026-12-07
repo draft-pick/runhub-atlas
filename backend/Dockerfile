@@ -1,4 +1,3 @@
-
 FROM python:3.14.7-slim
 
 # ============================================================
@@ -33,9 +32,10 @@ COPY . .
 RUN groupadd --gid 10001 atlas \
     && useradd --uid 10001 --gid atlas --create-home --home-dir /home/atlas atlas \
     && mkdir -p /app/data \
-                /app/staticfiles \
-                /app/.cache \
-                /app/.locks \
+    /app/staticfiles \
+    /app/media \
+    /app/.cache \
+    /app/.locks \
     && chown -R atlas:atlas /app
 
 USER atlas
@@ -47,12 +47,12 @@ USER atlas
 EXPOSE 8000
 
 CMD ["gunicorn", \
-     "config.wsgi:application", \
-     "--bind", "0.0.0.0:8000", \
-     "--workers", "1", \
-     "--worker-class", "gthread", \
-     "--threads", "2", \
-     "--timeout", "60", \
-     "--graceful-timeout", "30", \
-     "--access-logfile", "-", \
-     "--error-logfile", "-"]
+    "config.wsgi:application", \
+    "--bind", "0.0.0.0:8000", \
+    "--workers", "1", \
+    "--worker-class", "gthread", \
+    "--threads", "2", \
+    "--timeout", "60", \
+    "--graceful-timeout", "30", \
+    "--access-logfile", "-", \
+    "--error-logfile", "-"]

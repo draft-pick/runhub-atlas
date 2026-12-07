@@ -1,0 +1,296 @@
+/* ============================================================
+   RUNHUB ATLAS — PHOTO CLUSTER MARKERS
+   ============================================================ */
+
+.atlas-cluster-marker--photo {
+    border-radius: 16px;
+
+    overflow: visible;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* ============================================================
+   PHOTO STACK
+   ============================================================ */
+
+.atlas-cluster-marker__photos {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+
+    overflow: visible;
+
+    pointer-events: none;
+}
+
+
+/* Photo card */
+
+.atlas-cluster-marker__photo-card {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    background: var(--atlas-surface);
+
+    border: 3px solid var(--photo-color);
+    border-radius: 13px;
+
+    box-shadow:
+        0 4px 12px rgb(0 0 0 / 28%),
+        0 0 0 1px var(--atlas-surface);
+
+    transform:
+        translate(
+            var(--photo-x, 0px),
+            var(--photo-y, 0px)
+        )
+        rotate(var(--photo-rotate, 0deg));
+
+    transform-origin: center;
+
+    transition:
+        transform 200ms ease,
+        box-shadow 200ms ease;
+}
+
+
+/* Photo image */
+
+.atlas-cluster-marker__photo {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 9px;
+
+    user-select: none;
+    pointer-events: none;
+
+    -webkit-user-drag: none;
+}
+
+
+/* ============================================================
+   CLUSTER COUNT
+   ============================================================ */
+
+.atlas-cluster-marker__photo-count {
+    position: absolute;
+    right: -12px;
+    bottom: -12px;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+    height: 28px;
+
+    padding: 0 7px;
+
+    box-sizing: border-box;
+
+    color: var(--atlas-primary);
+    background: var(--atlas-surface);
+
+    border: 2px solid var(--atlas-primary);
+    border-radius: 10px;
+
+    box-shadow:
+        0 3px 10px rgb(0 0 0 / 25%),
+        0 0 0 2px var(--atlas-surface);
+
+    font-family: var(--atlas-heading-font-family);
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    white-space: nowrap;
+
+    user-select: none;
+    pointer-events: none;
+}
+
+
+/* ============================================================
+   CLUSTER CARD — PHOTO THUMBNAILS
+   ============================================================ */
+
+.atlas-cluster-card__icon--photo {
+    position: relative;
+
+    width: 44px;
+    height: 44px;
+
+    flex-shrink: 0;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    background: var(--atlas-surface);
+
+    border: 2px solid var(--race-color);
+    border-radius: 12px;
+
+    box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+
+    transition: box-shadow 180ms ease;
+}
+
+
+/* Thumbnail image */
+
+.atlas-cluster-card__photo {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 8px;
+
+    user-select: none;
+    pointer-events: none;
+
+    -webkit-user-drag: none;
+
+    transition: transform 200ms ease;
+}
+
+
+/* ============================================================
+   INTERACTION
+   ============================================================ */
+
+@media (hover: hover) {
+    .atlas-cluster-marker--photo:hover
+    .atlas-cluster-marker__photo-card {
+        transform:
+            translate(
+                calc(var(--photo-x, 0px) * 1.25),
+                calc(var(--photo-y, 0px) * 1.25)
+            )
+            rotate(var(--photo-rotate, 0deg));
+
+        box-shadow:
+            0 6px 16px rgb(0 0 0 / 30%),
+            0 0 0 1px var(--atlas-surface);
+    }
+
+    .atlas-cluster-card__item:hover
+    .atlas-cluster-card__photo {
+        transform: scale(1.1);
+    }
+
+    .atlas-cluster-card__item:hover
+    .atlas-cluster-card__icon--photo {
+        box-shadow:
+            0 3px 10px rgb(0 0 0 / 15%),
+            0 0 8px color-mix(
+                in srgb,
+                var(--race-color) 20%,
+                transparent
+            );
+    }
+}
+
+.atlas-cluster-marker--photo:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 18px;
+}
+
+
+/* ============================================================
+   DARK THEME
+   ============================================================ */
+
+[data-theme="dark"] .atlas-cluster-marker__photo-card {
+    box-shadow:
+        0 5px 16px rgb(0 0 0 / 45%),
+        0 0 0 1px var(--atlas-surface);
+}
+
+[data-theme="dark"] .atlas-cluster-marker__photo-count {
+    box-shadow:
+        0 4px 12px rgb(0 0 0 / 45%),
+        0 0 0 2px var(--atlas-surface);
+}
+
+[data-theme="dark"] .atlas-cluster-card__icon--photo {
+    box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
+    .atlas-cluster-marker__photo-card {
+        border-radius: 12px;
+    }
+
+    .atlas-cluster-marker__photo {
+        border-radius: 8px;
+    }
+
+    .atlas-cluster-marker__photo-count {
+        right: -10px;
+        bottom: -10px;
+
+        min-width: 26px;
+        height: 26px;
+
+        font-size: 17px;
+        border-radius: 9px;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-cluster-marker__photo-card,
+    .atlas-cluster-card__icon--photo,
+    .atlas-cluster-card__photo {
+        transition: none;
+    }
+
+    .atlas-cluster-marker--photo:hover
+    .atlas-cluster-marker__photo-card {
+        transform:
+            translate(
+                var(--photo-x, 0px),
+                var(--photo-y, 0px)
+            )
+            rotate(var(--photo-rotate, 0deg));
+    }
+
+    .atlas-cluster-card__item:hover
+    .atlas-cluster-card__photo {
+        transform: none;
+    }
+}

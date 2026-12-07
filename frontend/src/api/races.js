@@ -1,8 +1,9 @@
-
 import api from '@/api/client';
 
 export const racesApi = {
-    // Race catalog
+    // ========================================================
+    // RACE CATALOG
+    // ========================================================
 
     async getRaces(params = {}) {
         const { data } = await api.get('races/', {
@@ -24,7 +25,6 @@ export const racesApi = {
         return data;
     },
 
-
     async updateRace(id, payload) {
         const { data } = await api.patch(
             `races/${id}/`,
@@ -38,8 +38,9 @@ export const racesApi = {
         await api.delete(`races/${id}/`);
     },
 
-
-    // Race editions
+    // ========================================================
+    // RACE EDITIONS
+    // ========================================================
 
     async getEditions(params = {}) {
         const { data } = await api.get('races/editions/', {
@@ -58,7 +59,9 @@ export const racesApi = {
         return data;
     },
 
-    // Personal participations
+    // ========================================================
+    // PERSONAL PARTICIPATIONS
+    // ========================================================
 
     async getParticipations(params = {}) {
         const { data } = await api.get(
@@ -101,7 +104,107 @@ export const racesApi = {
         );
     },
 
-    // Map
+    // ========================================================
+    // PHOTO GALLERY
+    // ========================================================
+
+    async getParticipationPhotos(
+        participationId,
+        { signal } = {},
+    ) {
+        const { data } = await api.get(
+            `races/participations/${participationId}/photos/`,
+            { signal },
+        );
+
+        return data;
+    },
+
+    async uploadParticipationPhoto(
+        participationId,
+        file,
+        {
+            onUploadProgress,
+            signal,
+        } = {},
+    ) {
+        const formData = new FormData();
+
+        formData.append('image', file);
+
+        const { data } = await api.post(
+            `races/participations/${participationId}/photos/`,
+            formData,
+            {
+                timeout: 120000,
+                signal,
+                onUploadProgress,
+            },
+        );
+
+        return data;
+    },
+
+    async deleteParticipationPhoto(
+        participationId,
+        photoId,
+    ) {
+        const { data } = await api.delete(
+            `races/participations/${participationId}/photos/${photoId}/`,
+        );
+
+        return data;
+    },
+
+    async setParticipationPhotoCover(
+        participationId,
+        photoId,
+    ) {
+        const { data } = await api.patch(
+            `races/participations/${participationId}/photos/cover/`,
+            {
+                photo_id: photoId,
+            },
+        );
+
+        return data;
+    },
+
+    async reorderParticipationPhotos(
+        participationId,
+        photoIds,
+    ) {
+        const { data } = await api.patch(
+            `races/participations/${participationId}/photos/reorder/`,
+            {
+                photo_ids: photoIds,
+            },
+        );
+
+        return data;
+    },
+
+    // ========================================================
+    // MAP MARKER TYPE
+    // ========================================================
+
+    async updateParticipationMapMarkerType(
+        participationId,
+        markerType,
+    ) {
+        const { data } = await api.patch(
+            `races/participations/${participationId}/map-marker-type/`,
+            {
+                map_marker_type: markerType,
+            },
+        );
+
+        return data;
+    },
+
+    // ========================================================
+    // MAP
+    // ========================================================
 
     async getMapMarkers(params = {}) {
         const { data } = await api.get('races/map/', {
@@ -119,7 +222,9 @@ export const racesApi = {
         return data;
     },
 
-    // Upcoming races
+    // ========================================================
+    // UPCOMING RACES
+    // ========================================================
 
     async getUpcomingRaces(params = {}) {
         const { data } = await api.get(
@@ -130,7 +235,9 @@ export const racesApi = {
         return data;
     },
 
-    // Statistics
+    // ========================================================
+    // STATISTICS
+    // ========================================================
 
     async getStatistics(params = {}) {
         const { data } = await api.get(
@@ -141,7 +248,9 @@ export const racesApi = {
         return data;
     },
 
-    // Reference data
+    // ========================================================
+    // REFERENCE DATA
+    // ========================================================
 
     async getStatuses() {
         const { data } = await api.get('races/statuses/');
@@ -149,7 +258,9 @@ export const racesApi = {
         return data;
     },
 
-    // Geocoding
+    // ========================================================
+    // GEOCODING
+    // ========================================================
 
     async geocodeCity(country, city) {
         const { data } = await api.get('races/geocoding/', {
