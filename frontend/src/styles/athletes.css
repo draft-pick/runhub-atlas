@@ -1,0 +1,397 @@
+/* ============================================================
+   ATHLETES PAGE
+   ============================================================ */
+
+.atlas-athletes-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    width: 100%;
+    max-width: 1440px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.atlas-athletes-page__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.atlas-athletes-page__heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--atlas-primary);
+}
+
+.atlas-athletes-page__heading h1 {
+    margin: 0;
+
+    color: var(--atlas-text);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.atlas-athletes-page__refresh {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    background: var(--atlas-surface);
+    color: var(--atlas-text-secondary);
+    border: 1px solid var(--atlas-border);
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    transition:
+        background 150ms ease,
+        color 150ms ease,
+        border-color 150ms ease;
+}
+
+.atlas-athletes-page__refresh:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.atlas-athletes-page__refresh:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 3px;
+}
+
+.atlas-athletes-page__content {
+    min-width: 0;
+}
+
+.atlas-athletes-page__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 200px;
+}
+
+.atlas-athletes-page__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+
+/* ============================================================
+   ATHLETE CARD
+   ============================================================ */
+
+.atlas-athlete-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 16px;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 16px;
+
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background 150ms ease,
+        border-color 150ms ease,
+        transform 150ms ease;
+}
+
+.atlas-athlete-card__identity {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+}
+
+.atlas-athlete-card__username {
+    color: var(--atlas-primary);
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.atlas-athlete-card__name {
+    color: var(--atlas-text);
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.atlas-athlete-card__username,
+.atlas-athlete-card__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.atlas-athlete-card__arrow {
+    flex-shrink: 0;
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-athlete-card:active {
+    transform: scale(0.98);
+}
+
+.atlas-athlete-card:focus-visible {
+    outline: 2px solid var(--atlas-primary);
+    outline-offset: 3px;
+}
+
+
+/* ============================================================
+   HOVER
+   ============================================================ */
+
+@media (hover: hover) {
+    .atlas-athlete-card:hover {
+        background: var(--atlas-surface-hover);
+        border-color: var(--atlas-primary);
+    }
+
+    .atlas-athletes-page__refresh:not(:disabled):hover {
+        background: var(--atlas-surface-hover);
+        color: var(--atlas-primary);
+        border-color: var(--atlas-primary);
+    }
+}
+
+
+/* ============================================================
+   TABLET
+   ============================================================ */
+
+@media (max-width: 1199px) {
+    .atlas-athletes-page__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
+    .atlas-athletes-page {
+        gap: 16px;
+        padding: 12px;
+    }
+
+    .atlas-athletes-page__heading {
+        gap: 8px;
+    }
+
+    .atlas-athletes-page__heading h1 {
+        font-size: 20px;
+    }
+
+    .atlas-athletes-page__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .atlas-athlete-card {
+        padding: 12px;
+        gap: 10px;
+        border-radius: 14px;
+    }
+
+    .atlas-athlete-card__username {
+        font-size: 14px;
+    }
+
+    .atlas-athlete-card__name {
+        font-size: 12px;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .atlas-athlete-card,
+    .atlas-athletes-page__refresh {
+        transition: none;
+    }
+
+    .atlas-athlete-card:active {
+        transform: none;
+    }
+}
+
+/* ============================================================
+   ATHLETE PROFILE
+   ============================================================ */
+
+.atlas-athlete-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    width: 100%;
+    max-width: 1200px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.atlas-athlete-profile__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.atlas-athlete-profile__header h1 {
+    margin: 0;
+
+    color: var(--atlas-text);
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.atlas-athlete-profile__content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+.atlas-athlete-profile__hero {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    padding: 24px;
+
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-border);
+    border-radius: 24px;
+
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.atlas-athlete-profile__hero::before {
+    position: absolute;
+    top: -100px;
+    right: -80px;
+    z-index: -1;
+
+    width: 300px;
+    height: 300px;
+
+    background: radial-gradient(circle,
+            var(--atlas-primary) 0%,
+            transparent 70%);
+
+    opacity: 0.08;
+    pointer-events: none;
+
+    content: '';
+}
+
+.atlas-athlete-profile__identity {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.atlas-athlete-profile__identity h2 {
+    margin: 0;
+
+    color: var(--atlas-text);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+}
+
+.atlas-athlete-profile__username {
+    color: var(--atlas-primary);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.atlas-athlete-profile__bio {
+    margin: 0;
+
+    color: var(--atlas-text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   ATHLETE PROFILE — MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
+    .atlas-athlete-profile {
+        gap: 16px;
+        padding: 12px;
+    }
+
+    .atlas-athlete-profile__header {
+        gap: 8px;
+    }
+
+    .atlas-athlete-profile__header h1 {
+        font-size: 20px;
+    }
+
+    .atlas-athlete-profile__hero {
+        gap: 16px;
+        padding: 16px;
+        border-radius: 20px;
+    }
+
+    .atlas-athlete-profile__identity h2 {
+        font-size: 20px;
+    }
+
+    .atlas-athlete-profile__username {
+        font-size: 13px;
+    }
+
+    .atlas-athlete-profile__bio {
+        font-size: 13px;
+    }
+}

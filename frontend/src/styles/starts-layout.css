@@ -1,0 +1,117 @@
+/* ============================================================
+   RUNHUB ATLAS — STARTS LAYOUT
+   ============================================================ */
+
+.atlas-starts-layout {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* Navigation */
+
+.atlas-starts-layout__navigation {
+    display: flex;
+    align-items: center;
+
+    gap: 4px;
+
+    width: fit-content;
+
+    margin: 16px 24px 0;
+    padding: 4px;
+
+    background: var(--atlas-surface);
+
+    border: 1px solid var(--atlas-border);
+    border-radius: 14px;
+}
+
+
+/* Navigation tab */
+
+.atlas-starts-layout__tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 10px 24px;
+
+    color: var(--atlas-text-secondary);
+
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    -webkit-tap-highlight-color: transparent;
+
+    transition:
+        color 180ms ease,
+        background-color 180ms ease;
+}
+
+.atlas-starts-layout__tab:hover {
+    color: var(--atlas-text);
+    background: var(--atlas-surface-hover);
+}
+
+
+/* Active tab */
+
+.atlas-starts-layout__tab--active,
+.atlas-starts-layout__tab--active:hover {
+    color: var(--atlas-background);
+    background: var(--atlas-primary);
+}
+
+
+/* Content */
+
+.atlas-starts-layout__content {
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 767px) {
+    .atlas-starts-layout__navigation {
+        width: auto;
+
+        margin: 12px 12px 0;
+    }
+
+    .atlas-starts-layout__tab {
+        flex: 1;
+
+        min-width: 0;
+        min-height: 44px;
+
+        padding: 10px 12px;
+
+        font-size: 12px;
+    }
+}
+
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-starts-layout__tab {
+        transition: none;
+    }
+}

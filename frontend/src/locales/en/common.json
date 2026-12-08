@@ -432,5 +432,33 @@
         "updateAvailable": "A new version of Atlas is available",
         "updateDescription": "Update the app to get the latest improvements.",
         "update": "Update"
+    },
+    "starts": {
+        "myRaces": "My races",
+        "catalog": "Catalog"
+    },
+    "athletes": {
+        "title": "Athletes",
+        "refresh": "Refresh list",
+        "loadError": "Failed to load athletes",
+        "empty": "No athletes with public profiles yet",
+        "avatar": {
+            "upload": "Upload photo",
+            "delete": "Delete photo",
+            "cancel": "Cancel",
+            "tooLarge": "Photo size must not exceed 10 MB",
+            "uploadSuccess": "Profile photo updated",
+            "uploadError": "Failed to upload photo",
+            "deleteTitle": "Delete profile photo",
+            "deleteConfirm": "Are you sure you want to delete your profile photo?",
+            "deleteSuccess": "Profile photo deleted",
+            "deleteError": "Failed to delete photo"
+        }
+    },
+    "profile": {
+        "title": "Athlete profile",
+        "back": "Back to athletes",
+        "notFound": "Profile unavailable",
+        "loadError": "Failed to load athlete profile"
     }
 }

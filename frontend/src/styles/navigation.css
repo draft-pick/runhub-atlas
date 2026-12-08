@@ -16,6 +16,17 @@
 }
 
 
+/* Navigation slot */
+
+.atlas-navigation__slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+}
+
+
 /* Navigation item */
 
 .atlas-navigation__item {
@@ -32,9 +43,11 @@
     color: var(--atlas-text-secondary);
     border-radius: 12px;
 
+    -webkit-tap-highlight-color: transparent;
+
     transition:
-        background-color 150ms ease,
-        color 150ms ease;
+        background-color 180ms ease,
+        color 180ms ease;
 }
 
 .atlas-navigation__item:hover {
@@ -55,6 +68,8 @@
 /* Icon */
 
 .atlas-navigation__icon {
+    position: relative;
+
     display: flex;
     align-items: center;
     justify-content: center;
@@ -74,8 +89,15 @@
 }
 
 
+/* Contour */
+
+.atlas-navigation__contour {
+    display: none;
+}
+
+
 /* ============================================================
-   MOBILE NAVIGATION
+   MOBILE NAVIGATION — ATLAS CORE
    ============================================================ */
 
 @media (max-width: 767px) {
@@ -86,47 +108,289 @@
         left: 0;
         z-index: 100;
 
-        flex-direction: row;
-        justify-content: space-around;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         align-items: center;
 
-        gap: 4px;
+        gap: 0;
 
         width: 100%;
 
-        min-height: calc(var(--atlas-bottom-navigation-height) + var(--atlas-safe-bottom));
+        height: calc(var(--atlas-bottom-navigation-height) + var(--atlas-safe-bottom));
 
         padding-top: 6px;
         padding-right: calc(12px + var(--atlas-safe-right));
         padding-bottom: calc(6px + var(--atlas-safe-bottom));
         padding-left: calc(12px + var(--atlas-safe-left));
 
-        border-right: none;
-        border-top: 1px solid var(--atlas-border);
+        background: var(--atlas-surface);
+
+        border: none;
+
+        box-shadow: 0 -8px 32px rgb(0 0 0 / 8%);
+
+        isolation: isolate;
+        overflow: visible;
     }
 
-    .atlas-navigation__item {
-        flex: 1;
 
-        width: auto;
+    /* ========================================================
+       DYNAMIC NAVIGATION SLOTS
+       ======================================================== */
+
+    .atlas-navigation__slot {
+        position: relative;
+
+        grid-column: var(--navigation-position);
+        grid-row: 1;
+
+        width: 100%;
         height: 52px;
 
-        gap: 4px;
-
-        border-radius: 10px;
+        z-index: 2;
     }
+
+    .atlas-navigation__slot:has(.atlas-navigation__item--core) {
+        z-index: 3;
+    }
+
+
+    /* ========================================================
+       CONTINUOUS NAVIGATION CONTOUR
+       ======================================================== */
+
+    .atlas-navigation::before,
+    .atlas-navigation::after {
+        position: absolute;
+        top: 0;
+
+        width: calc(50% - 50px);
+        height: 1px;
+
+        content: '';
+
+        background: var(--atlas-border);
+
+        pointer-events: none;
+    }
+
+    .atlas-navigation::before {
+        left: 0;
+    }
+
+    .atlas-navigation::after {
+        right: 0;
+    }
+
+    .atlas-navigation__contour {
+        position: absolute;
+
+        top: -31px;
+        left: 50%;
+
+        z-index: 1;
+
+        display: block;
+
+        width: 100px;
+        height: 32px;
+
+        transform: translateX(-50%);
+
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .atlas-navigation__contour path {
+        fill: var(--atlas-surface);
+        stroke: var(--atlas-border);
+        stroke-width: 1px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+
+    /* ========================================================
+       NAVIGATION ITEM
+       ======================================================== */
+
+    .atlas-navigation__item {
+        width: 100%;
+        height: 52px;
+
+        gap: 5px;
+
+        border-radius: 12px;
+        background: transparent;
+    }
+
+    .atlas-navigation__item:hover,
+    .atlas-navigation__item--active,
+    .atlas-navigation__item--active:hover {
+        background: transparent;
+    }
+
+    .atlas-navigation__item--active {
+        color: var(--atlas-primary);
+    }
+
+
+    /* Label */
 
     .atlas-navigation__label {
         display: block;
+
+        max-width: 100%;
+
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.2;
+
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /* ========================================================
+       ATLAS CORE — ACTIVE CENTRAL BUTTON
+       ======================================================== */
+
+    .atlas-navigation__item--core {
+        justify-content: flex-end;
+
+        gap: 4px;
+
+        overflow: visible;
+    }
+
+    .atlas-navigation__item--core .atlas-navigation__icon {
+        position: absolute;
+
+        top: -26px;
+        left: calc(50% - 28px);
+
+        width: 56px;
+        height: 56px;
+
+        color: var(--atlas-background);
+        background: var(--atlas-primary);
+
+        border: none;
+        border-radius: 50%;
+
+        box-shadow:
+            0 4px 16px color-mix(in srgb,
+                var(--atlas-primary) 24%,
+                transparent);
+
+        transition:
+            color 200ms ease,
+            background-color 200ms ease,
+            box-shadow 200ms ease;
+    }
+
+    .atlas-navigation__item--core .atlas-navigation__icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .atlas-navigation__item--core .atlas-navigation__label {
+        margin-bottom: 3px;
+
+        color: var(--atlas-primary);
+
+        font-weight: 800;
+    }
+
+
+    /* Small screens */
+
+    @media (max-width: 360px) {
+        .atlas-navigation {
+            padding-right: calc(6px + var(--atlas-safe-right));
+            padding-left: calc(6px + var(--atlas-safe-left));
+        }
+
+        .atlas-navigation__label {
+            font-size: 9px;
+        }
     }
 }
 
 
-/* Touch devices */
+/* ============================================================
+   TOUCH DEVICES
+   ============================================================ */
 
 @media (hover: none) {
     .atlas-navigation__item:not(.atlas-navigation__item--active):hover {
         color: var(--atlas-text-secondary);
         background: transparent;
+    }
+}
+
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .atlas-navigation__item,
+    .atlas-navigation__icon {
+        transition: none;
+    }
+}
+
+/* ============================================================
+   NAVIGATION — PROFILE AVATAR
+   ============================================================ */
+
+.atlas-navigation__avatar {
+    display: block;
+
+    width: 28px;
+    height: 28px;
+
+    object-fit: cover;
+    object-position: center;
+
+    border: 2px solid var(--atlas-border);
+    border-radius: 50%;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 180ms ease;
+}
+
+.atlas-navigation__item--active .atlas-navigation__avatar {
+    border-color: var(--atlas-primary);
+}
+
+
+/* Mobile avatar */
+
+@media (max-width: 767px) {
+    .atlas-navigation__avatar {
+        width: 24px;
+        height: 24px;
+    }
+
+    .atlas-navigation__item--core .atlas-navigation__avatar {
+        width: 50px;
+        height: 50px;
+
+        border: none;
+    }
+}
+
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .atlas-navigation__avatar {
+        transition: none;
     }
 }

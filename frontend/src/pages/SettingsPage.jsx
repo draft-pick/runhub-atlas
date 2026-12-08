@@ -1,12 +1,12 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { App, Avatar, Button, Flex, Typography } from 'antd';
-import { FiLogOut, FiUser } from 'react-icons/fi';
+import { App, Button, Flex, Typography } from 'antd';
+import { FiLogOut } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/hooks/useAuth';
 import GarminSettings from '@/components/GarminSettings';
+import AvatarSettings from '@/components/AvatarSettings';
 
 const { Title, Text } = Typography;
 
@@ -16,7 +16,11 @@ export default function SettingsPage() {
     const navigate = useNavigate();
     const { message } = App.useApp();
 
-    const { user, logout } = useAuth();
+    const {
+        user,
+        logout,
+        refreshUser,
+    } = useAuth();
 
     const [isLoggingOut, setIsLoggingOut] =
         useState(false);
@@ -68,9 +72,9 @@ export default function SettingsPage() {
                     padding: '24px 0',
                 }}
             >
-                <Avatar
-                    size={64}
-                    icon={<FiUser size={28} />}
+                <AvatarSettings
+                    user={user}
+                    onChange={refreshUser}
                 />
 
                 <Flex vertical flex={1} gap={4}>

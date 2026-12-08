@@ -1,8 +1,7 @@
-
 import {
     FiMapPin,
     FiFlag,
-    FiCalendar,
+    FiUsers,
     FiUser,
 } from 'react-icons/fi';
 
@@ -22,10 +21,10 @@ export const navigationItems = [
         icon: FiFlag,
     },
     {
-        key: 'catalog',
-        path: '/catalog',
-        label: 'navigation.catalog',
-        icon: FiCalendar,
+        key: 'athletes',
+        path: '/athletes',
+        label: 'navigation.athletes',
+        icon: FiUsers,
     },
     {
         key: 'records',
