@@ -218,3 +218,22 @@ button {
     white-space: nowrap;
     border: 0;
 }
+
+/* ============================================================
+   MOBILE — PREVENT INPUT AUTO ZOOM
+   ============================================================ */
+
+@media (max-width: 767px) {
+
+    input,
+    textarea,
+    select,
+    .ant-input,
+    .ant-input-number-input,
+    .ant-select,
+    .ant-select input,
+    .ant-picker input,
+    .ant-mentions textarea {
+        font-size: 16px !important;
+    }
+}
