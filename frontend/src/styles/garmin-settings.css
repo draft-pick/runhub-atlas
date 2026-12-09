@@ -524,3 +524,73 @@
         transform: none;
     }
 }
+
+/* ============================================================
+   GARMIN — CONNECTION MANAGEMENT
+   ============================================================ */
+
+.atlas-garmin-collapse.ant-collapse {
+    width: 100%;
+
+    background: transparent;
+    border: 1px solid var(--atlas-border);
+    border-radius: 12px;
+}
+
+.atlas-garmin-collapse-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--atlas-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.atlas-garmin-collapse-label svg {
+    width: 18px;
+    height: 18px;
+
+    color: var(--atlas-text-secondary);
+
+    flex-shrink: 0;
+}
+
+.atlas-garmin-collapse .ant-collapse-header {
+    align-items: center !important;
+
+    padding: 14px 16px !important;
+}
+
+.atlas-garmin-collapse .ant-collapse-expand-icon {
+    color: var(--atlas-text-secondary);
+}
+
+.atlas-garmin-collapse .ant-collapse-body {
+    padding: 0 12px 12px !important;
+}
+
+.atlas-garmin-collapse-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+
+/* Mobile */
+
+@media (max-width: 767px) {
+    .atlas-garmin-collapse .ant-collapse-header {
+        padding: 12px !important;
+    }
+
+    .atlas-garmin-collapse .ant-collapse-body {
+        padding: 0 8px 8px !important;
+    }
+
+    .atlas-garmin-collapse-content {
+        gap: 10px;
+    }
+}

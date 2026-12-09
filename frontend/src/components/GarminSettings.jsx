@@ -4,6 +4,7 @@ import {
     Alert,
     App,
     Button,
+    Collapse,
     Form,
     Input,
     Switch,
@@ -250,9 +251,11 @@ export default function GarminSettings() {
             content: t('garmin.disconnectConfirm'),
             okText: t('garmin.disconnect'),
             cancelText: t('actions.cancel'),
+
             okButtonProps: {
                 danger: true,
             },
+
             onOk: handleDisconnect,
         });
     }
@@ -292,118 +295,35 @@ export default function GarminSettings() {
 
 
     // ========================================================
-    // RENDER
+    // CONNECTION MANAGEMENT
     // ========================================================
 
-    return (
-        <section className="atlas-garmin-settings">
+    const connectionItems = [
+        {
+            key: 'connection',
 
-            {/* HEADER */}
-
-            <div className="atlas-garmin-header">
-                <div className="atlas-garmin-icon">
-                    <FiWatch />
-                </div>
-
-                <div className="atlas-garmin-heading">
-                    <h2>Garmin Connect</h2>
+            label: (
+                <div className="atlas-garmin-collapse-label">
+                    <FiKey />
 
                     <span>
-                        {t('garmin.description')}
+                        {t('garmin.manageConnection', {
+                            defaultValue:
+                                i18n.resolvedLanguage === 'ru'
+                                    ? 'Управление подключением'
+                                    : 'Manage connection',
+                        })}
                     </span>
                 </div>
+            ),
 
-                {!isLoading && isConnected && (
-                    <Button
-                        type="default"
-                        icon={
-                            <FiRefreshCw
-                                className={
-                                    isSyncActive
-                                        ? 'is-spinning'
-                                        : undefined
-                                }
-                            />
-                        }
-                        disabled={
-                            isBusy ||
-                            isReplacing ||
-                            !canRequestSync
-                        }
-                        onClick={handleManualSync}
-                        aria-label={manualSyncLabel}
-                    />
-                )}
-
-                {!isLoading && state && (
-                    <span
-                        className={[
-                            'atlas-garmin-connection-indicator',
-                            isConnected ? 'is-connected' : '',
-                        ].join(' ')}
-                    />
-                )}
-            </div>
-
-
-            {isLoading ? (
-
-                <div className="atlas-garmin-loading">
-                    <AtlasLoader size="small" />
-                </div>
-
-            ) : error && !state ? (
-
-                <div className="atlas-garmin-error">
-                    <Alert
-                        type="error"
-                        showIcon
-                        title={t('garmin.errors.load')}
-                    />
-
-                    <Button
-                        icon={<FiRefreshCw />}
-                        onClick={refreshStatus}
-                        aria-label={t('garmin.retry')}
-                    />
-                </div>
-
-            ) : state && (
-
-                <>
-
-                    {/* CONNECTION STATUS */}
-
-                    <div className="atlas-garmin-connection">
-                        <span>
-                            {t('garmin.connection')}
-                        </span>
-
-                        <strong
-                            className={
-                                isConnected ? 'is-connected' : ''
-                            }
-                        >
-                            {t(
-                                isConnected
-                                    ? 'garmin.connected'
-                                    : 'garmin.notConnected',
-                            )}
-                        </strong>
-                    </div>
-
-
-                    {/* SYNC PROGRESS */}
-
-                    {isConnected && isSyncActive && (
-                        <GarminSyncProgress variant="detailed" />
-                    )}
-
-
-                    {/* API KEY */}
+            children: (
+                <div className="atlas-garmin-collapse-content">
 
                     {isConnected && (
                         <>
+                            {/* API KEY */}
+
                             <div className="atlas-garmin-key">
 
                                 <div className="atlas-garmin-key-header">
@@ -433,7 +353,9 @@ export default function GarminSettings() {
                                         </span>
 
                                         <strong>
-                                            {formatDate(state.key_checked_at)}
+                                            {formatDate(
+                                                state?.key_checked_at,
+                                            )}
                                         </strong>
                                     </div>
 
@@ -443,9 +365,13 @@ export default function GarminSettings() {
                                         </span>
 
                                         <strong>
-                                            {state.key_expires_at
-                                                ? formatDate(state.key_expires_at)
-                                                : t('garmin.expirationUnknown')}
+                                            {state?.key_expires_at
+                                                ? formatDate(
+                                                    state.key_expires_at,
+                                                )
+                                                : t(
+                                                    'garmin.expirationUnknown',
+                                                )}
                                         </strong>
                                     </div>
 
@@ -460,7 +386,9 @@ export default function GarminSettings() {
                                     type="error"
                                     showIcon
                                     title={t('garmin.invalidKeyTitle')}
-                                    description={t('garmin.invalidKeyDescription')}
+                                    description={
+                                        t('garmin.invalidKeyDescription')
+                                    }
                                 />
                             )}
 
@@ -579,7 +507,9 @@ export default function GarminSettings() {
                             >
                                 <Input.Password
                                     prefix={<FiKey />}
-                                    placeholder={t('garmin.apiKeyPlaceholder')}
+                                    placeholder={
+                                        t('garmin.apiKeyPlaceholder')
+                                    }
                                     autoComplete="off"
                                     spellCheck={false}
                                     maxLength={8192}
@@ -623,6 +553,120 @@ export default function GarminSettings() {
 
                             </div>
                         </Form>
+                    )}
+
+                </div>
+            ),
+        },
+    ];
+
+
+    // ========================================================
+    // RENDER
+    // ========================================================
+
+    return (
+        <section className="atlas-garmin-settings">
+
+            {/* HEADER */}
+
+            <div className="atlas-garmin-header">
+                <div className="atlas-garmin-icon">
+                    <FiWatch />
+                </div>
+
+                <div className="atlas-garmin-heading">
+                    <h2>Garmin Connect</h2>
+
+                    <span>
+                        {t('garmin.description')}
+                    </span>
+                </div>
+
+                {!isLoading && isConnected && (
+                    <Button
+                        type="default"
+                        icon={
+                            <FiRefreshCw
+                                className={
+                                    isSyncActive
+                                        ? 'is-spinning'
+                                        : undefined
+                                }
+                            />
+                        }
+                        disabled={
+                            isBusy ||
+                            isReplacing ||
+                            !canRequestSync
+                        }
+                        onClick={handleManualSync}
+                        aria-label={manualSyncLabel}
+                    />
+                )}
+
+                {!isLoading && state && (
+                    <span
+                        className={[
+                            'atlas-garmin-connection-indicator',
+                            isConnected ? 'is-connected' : '',
+                        ].join(' ')}
+                    />
+                )}
+            </div>
+
+
+            {isLoading ? (
+
+                <div className="atlas-garmin-loading">
+                    <AtlasLoader size="small" />
+                </div>
+
+            ) : error && !state ? (
+
+                <div className="atlas-garmin-error">
+                    <Alert
+                        type="error"
+                        showIcon
+                        title={t('garmin.errors.load')}
+                    />
+
+                    <Button
+                        icon={<FiRefreshCw />}
+                        onClick={refreshStatus}
+                        aria-label={t('garmin.retry')}
+                    />
+                </div>
+
+            ) : state && (
+
+                <>
+
+                    {/* CONNECTION STATUS */}
+
+                    <div className="atlas-garmin-connection">
+                        <span>
+                            {t('garmin.connection')}
+                        </span>
+
+                        <strong
+                            className={
+                                isConnected ? 'is-connected' : ''
+                            }
+                        >
+                            {t(
+                                isConnected
+                                    ? 'garmin.connected'
+                                    : 'garmin.notConnected',
+                            )}
+                        </strong>
+                    </div>
+
+
+                    {/* SYNC PROGRESS */}
+
+                    {isConnected && isSyncActive && (
+                        <GarminSyncProgress variant="detailed" />
                     )}
 
 
@@ -699,6 +743,27 @@ export default function GarminSettings() {
                             </div>
                         </div>
                     )}
+
+
+                    {/* CONNECTION WARNING */}
+
+                    {isConnected && keyStatus === 'invalid' && (
+                        <Alert
+                            type="error"
+                            showIcon
+                            title={t('garmin.invalidKeyTitle')}
+                        />
+                    )}
+
+
+                    {/* CONNECTION MANAGEMENT */}
+
+                    <Collapse
+                        className="atlas-garmin-collapse"
+                        bordered={false}
+                        expandIconPlacement="end"
+                        items={connectionItems}
+                    />
 
                 </>
             )}

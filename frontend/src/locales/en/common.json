@@ -318,7 +318,8 @@
             "garmin_connection_error": "Garmin connection error.",
             "garmin_not_connected": "Connect Garmin to start synchronization.",
             "garmin_key_expired": "Your API Key has expired. Update it in Settings."
-        }
+        },
+        "manageConnection": "Manage connection"
     },
     "records": {
         "title": "Records",
@@ -460,5 +461,35 @@
         "back": "Back to athletes",
         "notFound": "Profile unavailable",
         "loadError": "Failed to load athlete profile"
+    },
+    "privacy": {
+        "title": "Privacy",
+        "publicProfile": "Public profile",
+        "privateProfile": "Private profile",
+        "saved": "Privacy settings saved",
+        "saveError": "Failed to save privacy settings",
+        "notice": "Hidden data is visible only to you. Disabling your public profile makes all your sports data unavailable to other users.",
+        "fields": {
+            "is_public": {
+                "title": "Public profile",
+                "description": "Allow other athletes to find and view your profile."
+            },
+            "show_past_races": {
+                "title": "Past races",
+                "description": "Show race history, results, photos and map markers."
+            },
+            "show_future_races": {
+                "title": "Upcoming races",
+                "description": "Show planned races, wishlist and map markers."
+            },
+            "show_records": {
+                "title": "Personal records",
+                "description": "Show your best results across distances."
+            },
+            "show_statistics": {
+                "title": "Statistics",
+                "description": "Show your overall race participation statistics."
+            }
+        }
     }
 }
