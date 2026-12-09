@@ -21,6 +21,13 @@ class AthleteProfile(models.Model):
 
     bio = models.TextField(blank=True)
 
+    avatar = models.ImageField(
+        upload_to="athletes/avatars/",
+        max_length=500,
+        blank=True,
+        verbose_name="Аватар",
+    )
+
     # Privacy settings
 
     is_public = models.BooleanField(default=False)

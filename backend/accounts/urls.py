@@ -1,7 +1,7 @@
-
 from django.urls import path
 
 from .views import (
+    AthleteAvatarView,
     AthleteProfileView,
     CSRFTokenView,
     CurrentUserView,
@@ -9,7 +9,9 @@ from .views import (
     LogoutView,
     OnboardingCompleteView,
     PasswordChangeView,
+    PublicAthleteAvatarView,
     PublicAthleteView,
+    AthleteListView,
 )
 
 app_name = "accounts"
@@ -20,6 +22,11 @@ urlpatterns = [
     path("login/", LoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("profile/", AthleteProfileView.as_view(), name="profile"),
+    path(
+        "profile/avatar/",
+        AthleteAvatarView.as_view(),
+        name="profile-avatar",
+    ),
     path(
         "onboarding/complete/",
         OnboardingCompleteView.as_view(),
@@ -34,5 +41,15 @@ urlpatterns = [
         "public/<str:username>/",
         PublicAthleteView.as_view(),
         name="public-athlete",
+    ),
+    path(
+        "public/<str:username>/avatar/",
+        PublicAthleteAvatarView.as_view(),
+        name="public-athlete-avatar",
+    ),
+    path(
+        "athletes/",
+        AthleteListView.as_view(),
+        name="athletes",
     ),
 ]

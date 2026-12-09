@@ -1,4 +1,3 @@
-
 from django.middleware.csrf import get_token
 from django.contrib.auth import (
     authenticate,
@@ -6,16 +5,30 @@ from django.contrib.auth import (
     logout,
     update_session_auth_hash,
 )
+from django.http import FileResponse, Http404
+from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.cache import never_cache
 from django.shortcuts import get_object_or_404
+
 from rest_framework import status
-from rest_framework.permissions import AllowAny
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from races.services.photo_processor import (
+    PhotoProcessingError,
+    PhotoTooLargeError,
+)
+
 from .models import AthleteProfile
+
+from .services.avatar_service import (
+    save_avatar,
+    delete_avatar,
+)
 
 from .serializers import (
     AthleteProfileSerializer,
@@ -175,3 +188,130 @@ class PublicAthleteView(APIView):
         )
 
         return Response(PublicAthleteSerializer(profile).data)
+
+
+# ============================================================
+# ATHLETE AVATAR
+# ============================================================
+
+class AthleteAvatarView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser]
+
+    def post(self, request):
+        profile = get_object_or_404(
+            AthleteProfile,
+            user=request.user,
+        )
+
+        uploaded_file = request.FILES.get("avatar")
+
+        try:
+            profile = save_avatar(
+                profile,
+                uploaded_file,
+            )
+
+        except PhotoTooLargeError as exc:
+            return Response(
+                {
+                    "code": "avatar_too_large",
+                    "detail": str(exc),
+                },
+                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            )
+
+        except PhotoProcessingError as exc:
+            return Response(
+                {
+                    "code": "avatar_invalid",
+                    "detail": str(exc),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(
+            AthleteProfileSerializer(profile).data,
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        profile = get_object_or_404(
+            AthleteProfile,
+            user=request.user,
+        )
+
+        profile = delete_avatar(profile)
+
+        return Response(
+            AthleteProfileSerializer(profile).data,
+            status=status.HTTP_200_OK,
+        )
+
+
+@method_decorator(never_cache, name="dispatch")
+class PublicAthleteAvatarView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, username):
+        queryset = (
+            AthleteProfile.objects
+            .select_related("user")
+            .filter(
+                user__username=username,
+                user__is_active=True,
+            )
+        )
+
+        if request.user.is_authenticated:
+            queryset = queryset.filter(
+                Q(is_public=True)
+                | Q(user_id=request.user.pk)
+            )
+
+        else:
+            queryset = queryset.filter(
+                is_public=True,
+            )
+
+        profile = get_object_or_404(queryset)
+
+        if not profile.avatar:
+            raise Http404
+
+        try:
+            avatar_file = profile.avatar.open("rb")
+
+        except FileNotFoundError as exc:
+            raise Http404 from exc
+
+        response = FileResponse(
+            avatar_file,
+            content_type="image/webp",
+        )
+
+        response["X-Content-Type-Options"] = "nosniff"
+
+        return response
+
+
+class AthleteListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        profiles = (
+            AthleteProfile.objects
+            .select_related("user")
+            .filter(
+                user__is_active=True,
+                is_public=True,
+            )
+            .order_by("user__username")
+        )
+
+        serializer = PublicAthleteSerializer(
+            profiles,
+            many=True,
+        )
+
+        return Response(serializer.data)

@@ -1,13 +1,37 @@
+from django.urls import reverse
 
 from rest_framework import serializers
 
 from .models import AthleteProfile, User
 
 
-class AthleteProfileSerializer(serializers.ModelSerializer):
+class AvatarSerializerMixin:
+    def get_avatar_url(self, obj):
+        if not obj.avatar:
+            return None
+
+        url = reverse(
+            "accounts:public-athlete-avatar",
+            kwargs={
+                "username": obj.user.username,
+            },
+        )
+
+        version = obj.avatar.name.rsplit("/", 1)[-1]
+
+        return f"{url}?v={version}"
+
+
+class AthleteProfileSerializer(
+    AvatarSerializerMixin,
+    serializers.ModelSerializer,
+):
+    avatar_url = serializers.SerializerMethodField()
+
     class Meta:
         model = AthleteProfile
         fields = (
+            "avatar_url",
             "bio",
             "is_public",
             "show_past_races",
@@ -17,6 +41,7 @@ class AthleteProfileSerializer(serializers.ModelSerializer):
             "onboarding_completed",
         )
         read_only_fields = (
+            "avatar_url",
             "onboarding_completed",
         )
 
@@ -82,7 +107,10 @@ class PasswordChangeSerializer(serializers.Serializer):
         return attrs
 
 
-class PublicAthleteSerializer(serializers.ModelSerializer):
+class PublicAthleteSerializer(
+    AvatarSerializerMixin,
+    serializers.ModelSerializer,
+):
     username = serializers.CharField(
         source="user.username",
         read_only=True,
@@ -95,6 +123,7 @@ class PublicAthleteSerializer(serializers.ModelSerializer):
         source="user.last_name",
         read_only=True,
     )
+    avatar_url = serializers.SerializerMethodField()
 
     class Meta:
         model = AthleteProfile
@@ -102,6 +131,7 @@ class PublicAthleteSerializer(serializers.ModelSerializer):
             "username",
             "first_name",
             "last_name",
+            "avatar_url",
             "bio",
             "show_past_races",
             "show_future_races",
