@@ -7,17 +7,22 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:recap": "node --test tests/recap-unit.test.mjs",
+    "test:recap:browser": "playwright test",
+    "build:recap-test": "vite build --config tests/vite.recap.config.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource/barlow-condensed": "^5.3.0",
+    "@jsquash/webp": "^1.5.0",
     "antd": "^6.7.2",
     "axios": "^1.21.1",
     "flag-icons": "^7.6.0",
     "i18next": "^27.2.10",
     "i18next-browser-languagedetector": "^8.3.1",
     "maplibre-gl": "^6.20.0",
+    "mediabunny": "^1.66.8",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -29,6 +34,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/devtools": "^0.8.3",

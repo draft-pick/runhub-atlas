@@ -711,9 +711,14 @@ export default function GarminSettings() {
 
                                     <strong>
                                         {formatDate(
-                                            state.last_successful_sync_at,
+                                            state.last_sync_finished_at,
                                         )}
                                     </strong>
+                                </div>
+
+                                <div className="atlas-garmin-detail">
+                                    <span>{t('garmin.lastSuccessfulSync')}</span>
+                                    <strong>{formatDate(state.last_successful_sync_at)}</strong>
                                 </div>
 
                                 <div className="atlas-garmin-detail">
@@ -744,6 +749,14 @@ export default function GarminSettings() {
                         </div>
                     )}
 
+
+                    {isConnected && state.status === 'error' && state.errors_count > 0 && (
+                        <Alert
+                            type="warning"
+                            showIcon
+                            title={t('garmin.syncErrors', { count: state.errors_count })}
+                        />
+                    )}
 
                     {/* CONNECTION WARNING */}
 

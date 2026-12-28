@@ -1,4 +1,30 @@
 {
+    "recap": {
+        "open": "Create Atlas Recap",
+        "back": "Back to records",
+        "subtitle": "Your runs. Your routes. A story that never stops.",
+        "periodTitle": "Choose a period",
+        "year": "Year",
+        "month": "Month",
+        "previewLabel": "Animated poster of {{count}} runs",
+        "empty": "No runs in this period yet",
+        "encoding": "Creating animation on your device",
+        "refresh": "Refresh data",
+        "dataSummary": "{{count}} runs · {{routes}} GPS routes",
+        "pending": "Tracks for {{count}} activities are still syncing. Refresh the data after sync.",
+        "composition": "Composition",
+        "duration": "Loop duration: {{seconds}} s",
+        "chronology": "Routes and metrics appear in chronological order. Runs without GPS also count toward your totals.",
+        "export": "Save animation",
+        "noMp4": "This browser cannot export H.264. Animated WebP is available.",
+        "cancel": "Cancel",
+        "download": "Download file",
+        "largeFile": "This file exceeds the 5 MB target to retain animation quality and resolution.",
+        "localExport": "The file is created on your device. Routes and animations are not sent to export services.",
+        "error": "Could not prepare your Recap. Please try again.",
+        "pause": "Pause",
+        "play": "Play"
+    },
     "app": {
         "name": "RUNHUB Atlas",
         "description": "Your running geography"
@@ -290,6 +316,8 @@
         "autoSync": "Automatic synchronization",
         "autoSyncDescription": "Daily updates of personal records",
         "manualSync": "Sync now",
+        "lastSuccessfulSync": "Last successful sync",
+        "syncErrors": "Errors in the latest sync: {{count}}. Records may be incomplete. Mileage includes Garmin activity summaries, including activities with FIT errors.",
         "lastSync": "Last synchronization",
         "syncStatus": "Synchronization status",
         "processedActivities": "Processed activities",
@@ -322,6 +350,15 @@
         "manageConnection": "Manage connection"
     },
     "records": {
+        "statistics": {
+            "title": "Running statistics",
+            "year": "This year",
+            "month": "This month",
+            "week": "This week",
+            "total": "All time",
+            "description": "Based on synced Garmin runs. Weeks start on Monday.",
+            "pending": "Earlier activities need distance data. Start a Garmin sync to complete the statistics."
+        },
         "title": "Records",
         "subtitle": "Your best performances",
         "personalRecords": "Personal records",
@@ -439,6 +476,7 @@
         "catalog": "Catalog"
     },
     "athletes": {
+        "commonRaces": "Races in common",
         "title": "Athletes",
         "refresh": "Refresh list",
         "loadError": "Failed to load athletes",

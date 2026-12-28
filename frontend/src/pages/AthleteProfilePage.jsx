@@ -1,3 +1,4 @@
+import CommonRaces from '@/components/CommonRaces';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Flex, Spin } from 'antd';
@@ -73,6 +74,8 @@ export default function AthleteProfilePage() {
                                 </span>
                             </div>
                         </Flex>
+
+                        <CommonRaces races={athlete.common_races} />
 
                         {athlete.bio && (
                             <p className="atlas-athlete-profile__bio">

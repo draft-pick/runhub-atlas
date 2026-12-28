@@ -1,3 +1,4 @@
+import CommonRaces from '@/components/CommonRaces';
 import { FiChevronRight } from 'react-icons/fi';
 
 import AthleteAvatar from '@/components/AthleteAvatar';
@@ -32,6 +33,7 @@ export default function AthleteCard({
                         {fullName}
                     </span>
                 )}
+                <CommonRaces races={athlete.common_races} />
             </div>
 
             <FiChevronRight

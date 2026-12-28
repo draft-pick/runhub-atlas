@@ -72,7 +72,7 @@ export default defineConfig({
                 skipWaiting: false,
 
                 globPatterns: [
-                    '**/*.{js,css,html,ico,png,svg,webp,woff,woff2}',
+                    '**/*.{js,css,html,ico,png,svg,webp,woff,woff2,wasm}',
                 ],
 
                 navigateFallback: '/index.html',

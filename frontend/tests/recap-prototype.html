@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recap prototype verification</title></head><body style="margin:0;background:#101418"><canvas id="poster" width="540" height="960" style="width:360px;height:640px"></canvas><script type="module">
+import '/src/styles/fonts.css';
+import { createRecapRenderer } from '/src/recap/index.js';
+import { loadRecapFonts } from '/src/recap/renderer.js';
+import { exportWebp } from '/src/recap/export/webp.js';
+import { exportMp4, supportsMp4 } from '/src/recap/export/mp4.js';
+await loadRecapFonts();
+// Keep readback tests on one raster backend; Chromium otherwise switches from GPU
+// to CPU after repeated getImageData calls, which changes antialiasing rounding.
+document.querySelector('canvas').getContext('2d', { willReadFrequently: true });
+const activities = Array.from({length: 32}, (_, i) => ({
+    id: String(i), date: new Date(2026, 0, i + 1).toISOString(), distance_meters: String(1000 + i * 323),
+    route: i % 7 ? [Array.from({length: 90}, (_, j) => {
+        const angle = j / 89 * Math.PI * 2;
+        return [Math.cos(angle) * (0.27 + 0.09 * Math.sin(angle * (i % 4 + 2))), Math.sin(angle) * 0.43];
+    })] : null,
+}));
+window.data = {period: 'year', year: 2026, month: null, activity_count: activities.length,
+    total_distance_meters: activities.reduce((sum, a) => sum + Number(a.distance_meters), 0), activities};
+window.setRecap = (data) => {
+    window.renderer?.dispose(); window.data = data;
+    window.renderer = createRecapRenderer(data, { cacheScale: 0.5 });
+    window.renderer.render(document.querySelector('canvas'), 4.8);
+};
+window.setRecap(window.data);
+window.draw = (time) => window.renderer.render(document.querySelector('canvas'), time);
+window.exportRecap = async (format, options = {}) => {
+    const renderer = createRecapRenderer(window.data, options.template);
+    try {
+        const blob = await (format === 'webp' ? exportWebp(renderer, options) : exportMp4(renderer, options));
+        const base64 = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob); });
+        return {size: blob.size, base64};
+    } finally { renderer.dispose(); }
+};
+window.mp4Supported = await supportsMp4();
+window.ready = true;
+</script></body></html>

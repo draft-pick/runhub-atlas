@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import {
     Routes,
     Route,
@@ -23,6 +24,8 @@ import RecordsPage from '@/pages/RecordsPage';
 import AthletesPage from '@/pages/AthletesPage';
 import AthleteProfilePage from '@/pages/AthleteProfilePage';
 
+
+const RecapPage = lazy(() => import('@/pages/RecapPage'));
 
 export default function App() {
     return (
@@ -103,6 +106,8 @@ export default function App() {
                             element={<RecordsPage />}
                         />
 
+
+                        <Route path="/recap" element={<Suspense fallback={null}><RecapPage /></Suspense>} />
 
                         {/* Athletes */}
 

@@ -395,3 +395,29 @@
         font-size: 13px;
     }
 }
+.atlas-common-races {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.atlas-common-races__title {
+    color: var(--atlas-primary);
+    font-weight: 700;
+}
+
+.atlas-common-races__race {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--atlas-text);
+}
+
+.atlas-common-races__details {
+    color: var(--atlas-text-secondary);
+    font-size: 12px;
+}

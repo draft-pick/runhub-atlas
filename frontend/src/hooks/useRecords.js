@@ -23,6 +23,7 @@ function normalizeList(data) {
 export function useRecords() {
     const [records, setRecords] = useState([]);
     const [distances, setDistances] = useState([]);
+    const [statistics, setStatistics] = useState(null);
 
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -71,10 +72,11 @@ export function useRecords() {
             setError(null);
 
             try {
-                const [recordsData, distancesData] =
+                const [recordsData, distancesData, statisticsData] =
                     await Promise.all([
                         recordsApi.getRecords(),
                         recordsApi.getDistances(),
+                        recordsApi.getStatistics(),
                     ]);
 
                 if (
@@ -86,6 +88,7 @@ export function useRecords() {
 
                 setRecords(normalizeList(recordsData));
                 setDistances(normalizeList(distancesData));
+                setStatistics(statisticsData);
             } catch (error) {
                 if (
                     !cancelled &&
@@ -148,8 +151,10 @@ export function useRecords() {
             setIsRefreshing(true);
 
             try {
-                const recordsData =
-                    await recordsApi.getRecords();
+                const [recordsData, statisticsData] = await Promise.all([
+                    recordsApi.getRecords(),
+                    recordsApi.getStatistics(),
+                ]);
 
                 if (
                     cancelled ||
@@ -160,6 +165,7 @@ export function useRecords() {
 
                 setRecords(normalizeList(recordsData));
 
+                setStatistics(statisticsData);
                 previousSyncRef.current = currentSync;
             } catch {
                 // Сохраняем текущие рекорды при временной
@@ -234,6 +240,7 @@ export function useRecords() {
     return {
         records,
         distances,
+        statistics,
 
         items,
         achievedRecords,

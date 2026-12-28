@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Alert, App, Button } from 'antd';
 import { FiRefreshCw } from 'react-icons/fi';
 import { LuTrophy } from 'react-icons/lu';
@@ -10,6 +11,7 @@ import useMinimumLoading from '@/hooks/useMinimumLoading';
 import { useGarminSync } from '@/contexts/GarminSyncContext';
 
 import AtlasLoader from '@/components/AtlasLoader';
+import RunningStatistics from '@/components/RunningStatistics';
 import RecordHeroSlider from '@/components/RecordHeroSlider';
 import RecordListItem from '@/components/RecordListItem';
 import GarminSyncProgress from '@/components/GarminSyncProgress';
@@ -20,9 +22,11 @@ import '@/styles/records.css';
 export default function RecordsPage() {
     const { t, i18n } = useTranslation();
     const { message } = App.useApp();
+    const navigate = useNavigate();
 
     const {
         items,
+        statistics,
         achievedRecords,
         achievedCount,
         totalCount,
@@ -199,6 +203,10 @@ export default function RecordsPage() {
             ) : (
 
                 <div className="atlas-records-content">
+
+                    <Button type="primary" size="large" onClick={() => navigate('/recap')} className="atlas-records-recap-link">{t('recap.open')}</Button>
+
+                    <RunningStatistics statistics={statistics} />
 
                     {isEmpty ? (
 

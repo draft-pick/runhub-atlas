@@ -812,3 +812,56 @@
         transform: none;
     }
 }
+.atlas-running-statistics h2 {
+    margin: 0 0 16px;
+    color: var(--atlas-text);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.atlas-running-statistics__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.atlas-running-statistics__card {
+    padding: 18px 14px;
+    border: 1px solid var(--atlas-border);
+    border-radius: 16px;
+    background: var(--atlas-surface);
+    min-width: 0;
+}
+
+.atlas-running-statistics dt,
+.atlas-running-statistics p {
+    color: var(--atlas-text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.atlas-running-statistics dd {
+    margin: 8px 0 0;
+    color: var(--atlas-primary);
+    font-size: 24px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.atlas-running-statistics dd span {
+    margin-left: 5px;
+    color: var(--atlas-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.atlas-running-statistics p {
+    margin: 12px 0 0;
+}
+
+@media (max-width: 767px) {
+    .atlas-running-statistics__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
