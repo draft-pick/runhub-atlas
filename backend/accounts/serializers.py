@@ -124,10 +124,15 @@ class PublicAthleteSerializer(
         read_only=True,
     )
     avatar_url = serializers.SerializerMethodField()
+    common_races = serializers.SerializerMethodField()
+
+    def get_common_races(self, obj):
+        return self.context.get("common_races", {}).get(obj.user_id, [])
 
     class Meta:
         model = AthleteProfile
         fields = (
+            "common_races",
             "username",
             "first_name",
             "last_name",

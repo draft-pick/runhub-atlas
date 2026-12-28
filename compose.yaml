@@ -1,7 +1,7 @@
 name: runhub-atlas
 
 services:
-  backend:
+  backend: &backend
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -41,6 +41,13 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  garmin-worker:
+    <<: *backend
+    ports: []
+    command: ["python", "manage.py", "run_garmin_worker"]
+    depends_on:
+      - backend
 
 volumes:
   atlas_data:

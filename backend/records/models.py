@@ -442,6 +442,22 @@ class ProcessedActivity(models.Model):
         verbose_name="ID тренировки Garmin",
     )
 
+    track = models.JSONField(null=True, blank=True)
+    track_point_count = models.PositiveIntegerField(default=0)
+    track_checked_at = models.DateTimeField(null=True, blank=True)
+
+    records_processed = models.BooleanField(default=True)
+    summary_synced_at = models.DateTimeField(null=True, blank=True)
+
+    started_at = models.DateTimeField(null=True, blank=True)
+    distance_meters = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0"))],
+    )
+
     processed_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name="Дата обработки",

@@ -850,3 +850,61 @@ class PublicAthleteAPITests(AccountAPIBaseTestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+
+class CommonRacesAPITests(APITestCase):
+    def setUp(self):
+        from races.models import Race, RaceParticipation
+
+        self.viewer = User.objects.create_user(username="viewer")
+        self.other = User.objects.create_user(username="runner")
+        profile = self.other.athlete_profile
+        profile.is_public = True
+        profile.show_future_races = True
+        profile.save()
+        self.race = Race.objects.create(name="Moscow Marathon", country="RU", city="Moscow")
+        self.own = RaceParticipation.objects.create(
+            athlete=self.viewer, race=self.race, date="2027-09-19",
+            distance_meters="42195", status="planned",
+        )
+        self.match = RaceParticipation.objects.create(
+            athlete=self.other, race=self.race, date="2027-09-19",
+            distance_meters="42195", status="planned",
+        )
+        self.client.force_authenticate(self.viewer)
+        self.url = "/api/accounts/public/runner/"
+
+    def test_common_race_in_profile_and_list(self):
+        races = self.client.get(self.url).data["common_races"]
+        self.assertEqual(len(races), 1)
+        self.assertEqual(races[0]["name"], self.race.name)
+        self.assertEqual(races[0]["date"], "2027-09-19")
+        self.assertEqual(races[0]["distance_meters"], "42195.000")
+        athletes = self.client.get("/api/accounts/athletes/").data
+        self.assertEqual(next(a for a in athletes if a["username"] == "runner")["common_races"], races)
+
+    def test_date_distance_and_race_must_all_match(self):
+        from races.models import Race
+
+        different_race = Race.objects.create(name="Other", country="RU", city="Moscow")
+        for field, value in [("date", "2027-09-20"), ("distance_meters", "10000"), ("race", different_race), ("date", None), ("distance_meters", None)]:
+            with self.subTest(field=field, value=value):
+                self.match.status = "wishlist"
+                original = getattr(self.match, field)
+                setattr(self.match, field, value)
+                self.match.save()
+                self.assertEqual(self.client.get(self.url).data["common_races"], [])
+                setattr(self.match, field, original)
+                self.match.save()
+
+    def test_hidden_races_not_exposed(self):
+        profile = self.other.athlete_profile
+        profile.show_future_races = False
+        profile.save()
+        self.assertEqual(self.client.get(self.url).data["common_races"], [])
+
+    def test_guest_and_own_profile_have_no_common_races(self):
+        self.client.force_authenticate(self.other)
+        self.assertEqual(self.client.get(self.url).data["common_races"], [])
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(self.url).data["common_races"], [])

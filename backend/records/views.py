@@ -1,5 +1,7 @@
+from datetime import datetime, time, timedelta
+
 from django.shortcuts import get_object_or_404
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from rest_framework import status
@@ -12,7 +14,7 @@ from rest_framework.views import APIView
 
 from accounts.models import AthleteProfile
 
-from .models import GarminSyncState, PersonalRecord
+from .models import GarminSyncState, PersonalRecord, ProcessedActivity
 
 from .serializers import (
     GarminSyncStateSerializer,
@@ -595,3 +597,104 @@ class GarminSettingsView(GarminBaseView):
         return garmin_state_response(
             request.user,
         )
+
+class RunningStatisticsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        now = timezone.now()
+        today = timezone.localdate(now)
+        dates = {
+            "year": today.replace(month=1, day=1),
+            "month": today.replace(day=1),
+            "week": today - timedelta(days=today.weekday()),
+        }
+        activities = ProcessedActivity.objects.filter(
+            athlete=request.user,
+            started_at__lte=now,
+            distance_meters__isnull=False,
+        )
+        totals = activities.aggregate(
+            total=Sum("distance_meters", default=0),
+            **{
+                period: Sum(
+                    "distance_meters",
+                    filter=Q(started_at__gte=timezone.make_aware(
+                        datetime.combine(start, time.min),
+                    )),
+                    default=0,
+                )
+                for period, start in dates.items()
+            },
+        )
+        return Response({
+            "distance_meters": {key: str(value) for key, value in totals.items()},
+            "as_of": now.isoformat(),
+            "timezone": timezone.get_current_timezone_name(),
+            "pending_activities": ProcessedActivity.objects.filter(
+                athlete=request.user, distance_meters__isnull=True,
+            ).count(),
+        })
+
+
+class ActivityListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from rest_framework.pagination import LimitOffsetPagination
+        from .serializers import ActivitySummarySerializer
+
+        paginator = LimitOffsetPagination()
+        paginator.default_limit = 50
+        paginator.max_limit = 100
+        activities = ProcessedActivity.objects.filter(athlete=request.user).only(
+            "activity_id", "started_at", "distance_meters",
+            "track_point_count", "track_checked_at",
+        ).order_by("-started_at", "-pk")
+        page = paginator.paginate_queryset(activities, request, view=self)
+        response = paginator.get_paginated_response(ActivitySummarySerializer(page, many=True).data)
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class ActivityTrackView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, activity_id):
+        activity = get_object_or_404(
+            ProcessedActivity, athlete=request.user, activity_id=activity_id,
+        )
+        response = Response({
+            "activity_id": activity.activity_id,
+            "started_at": activity.started_at,
+            "distance_meters": str(activity.distance_meters) if activity.distance_meters is not None else None,
+            "track": activity.track,
+            "track_point_count": activity.track_point_count,
+            "track_checked_at": activity.track_checked_at,
+        })
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+
+class RecapView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from rest_framework import serializers
+        from .services.recap import build_recap
+
+        class Parameters(serializers.Serializer):
+            period = serializers.ChoiceField(choices=["month", "year"], default="year")
+            year = serializers.IntegerField(min_value=1900, max_value=9998, default=timezone.localdate().year)
+            month = serializers.IntegerField(min_value=1, max_value=12, required=False)
+
+            def validate(self, attrs):
+                if attrs["period"] == "month" and "month" not in attrs:
+                    raise serializers.ValidationError({"month": "Укажите месяц."})
+                return attrs
+
+        parameters = Parameters(data=request.query_params)
+        parameters.is_valid(raise_exception=True)
+        response = Response(build_recap(athlete=request.user, **parameters.validated_data))
+        response["Cache-Control"] = "private, no-store"
+        return response

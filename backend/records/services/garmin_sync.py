@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 
 from requests.exceptions import (
@@ -46,7 +47,9 @@ from .fit_parser import (
 )
 
 from .record_calculator import calculate_records
-from .record_updater import update_personal_records
+from .record_updater import RecordUpdateResult, update_personal_records
+from .activity_tracks import parse_garmin_track, save_activity_track
+from .activity_summary import activity_summary
 
 
 logger = logging.getLogger(__name__)
@@ -621,6 +624,18 @@ def resolve_sync_start_date(
     if not state.initial_sync_completed:
         return None
 
+    if ProcessedActivity.objects.filter(
+        athlete_id=state.athlete_id,
+        summary_synced_at__isnull=True,
+    ).exists():
+        return None
+
+    if ProcessedActivity.objects.filter(
+        athlete_id=state.athlete_id,
+        track_checked_at__isnull=True,
+    ).exists():
+        return None
+
     if state.last_successful_sync_at is None:
         return None
 
@@ -820,6 +835,17 @@ def process_activity(
         activity_id,
     )
 
+    stored = ProcessedActivity.objects.filter(
+        athlete=athlete, activity_id=activity_id,
+    ).first()
+    if stored is None or stored.track_checked_at is None:
+        track = parse_garmin_track(content)
+        stored = save_activity_track(
+            athlete=athlete, activity_id=activity_id, track=track,
+        )
+    if stored.records_processed and stored.distance_meters is not None and stored.started_at is not None:
+        return RecordUpdateResult(activity_id=activity_id, already_processed=True)
+
     activity = parse_garmin_zip(content)
 
     candidates = calculate_records(activity)
@@ -834,6 +860,7 @@ def process_activity(
         athlete=athlete,
         activity_id=activity_id,
         candidates=candidates,
+        activity=activity,
     )
 
 
@@ -926,8 +953,8 @@ def collect_verified_activity_ids(
     Проверяет ownerId каждой тренировки,
     включая ранее обработанные.
 
-    Сохраняет в оперативной памяти только ID,
-    а не полные метаданные тренировок.
+    Сохраняет ID, дату и дистанцию тренировок.
+    Записывает сводки после проверки всех владельцев.
 
     FIT-файлы на этом этапе не загружаются.
     """
@@ -935,6 +962,7 @@ def collect_verified_activity_ids(
     activity_ids = []
 
     seen_ids = set()
+    summaries = []
 
     if start_date is None:
 
@@ -992,11 +1020,24 @@ def collect_verified_activity_ids(
             seen_ids.add(activity_id)
 
             activity_ids.append(activity_id)
+            summary = activity_summary(activity)
+            if summary is not None:
+                summaries.append((activity_id, summary))
 
         update_sync_progress(
             state,
             result,
         )
+
+    # Store only after every returned activity has passed owner validation.
+    with transaction.atomic():
+        for activity_id, summary in summaries:
+            ProcessedActivity.objects.update_or_create(
+                athlete=state.athlete,
+                activity_id=activity_id,
+                defaults=summary,
+                create_defaults={**summary, "records_processed": False},
+            )
 
     return activity_ids
 
@@ -1035,6 +1076,10 @@ def process_verified_activities(
             ProcessedActivity.objects.filter(
                 athlete=athlete,
                 activity_id__in=page_ids,
+                records_processed=True,
+                track_checked_at__isnull=False,
+                distance_meters__isnull=False,
+                started_at__isnull=False,
             ).values_list(
                 "activity_id",
                 flat=True,
@@ -1220,10 +1265,10 @@ def sync_garmin_records(
     7. Загрузка новых FIT-файлов.
     8. Расчёт и обновление личных рекордов.
 
-    FIT-файлы и полная история тренировок
-    не сохраняются.
+    FIT-файлы не сохраняются. Сохраняются сводки
+    тренировок и GPS-маршруты.
 
-    Уже обработанные тренировки пропускаются.
+    Уже обработанные тренировки с проверенным треком пропускаются.
     """
 
     validate_sync_athlete(athlete)

@@ -1,3 +1,4 @@
+from .common_races import common_races_by_athlete
 from django.middleware.csrf import get_token
 from django.contrib.auth import (
     authenticate,
@@ -187,7 +188,12 @@ class PublicAthleteView(APIView):
             is_public=True,
         )
 
-        return Response(PublicAthleteSerializer(profile).data)
+        return Response(PublicAthleteSerializer(
+            profile,
+            context={"common_races": common_races_by_athlete(
+                request.user, [profile.user_id],
+            )},
+        ).data)
 
 
 # ============================================================
@@ -312,6 +318,9 @@ class AthleteListView(APIView):
         serializer = PublicAthleteSerializer(
             profiles,
             many=True,
+            context={"common_races": common_races_by_athlete(
+                request.user, [profile.user_id for profile in profiles],
+            )},
         )
 
         return Response(serializer.data)

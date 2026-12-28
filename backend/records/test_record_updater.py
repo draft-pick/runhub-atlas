@@ -846,3 +846,40 @@ class RecordUpdaterTests(TestCase):
             self.get_record().source_activity_id,
             "1001",
         )
+
+    def test_existing_activity_backfills_distance_without_changing_records(self):
+        from types import SimpleNamespace
+
+        self.update()
+        activity = SimpleNamespace(start_time=ACHIEVED_AT, total_distance=5432.125)
+        for _ in range(2):
+            result = update_personal_records(
+                athlete=self.athlete,
+                activity_id="1001",
+                candidates=[self.make_candidate(elapsed_time_ms=1100000)],
+                activity=activity,
+            )
+            self.assertTrue(result.already_processed)
+        stored = ProcessedActivity.objects.get(athlete=self.athlete, activity_id="1001")
+        self.assertEqual(stored.distance_meters, Decimal("5432.125"))
+        self.assertEqual(stored.started_at, ACHIEVED_AT)
+        self.assertEqual(self.get_record().elapsed_time_ms, 1200000)
+        self.assertEqual(ProcessedActivity.objects.filter(athlete=self.athlete).count(), 1)
+
+    def test_summary_only_activity_can_calculate_records_on_retry(self):
+        from types import SimpleNamespace
+
+        stored = ProcessedActivity.objects.create(
+            athlete=self.athlete, activity_id="1001", records_processed=False,
+            started_at=ACHIEVED_AT, distance_meters=Decimal("5100"),
+        )
+        result = update_personal_records(
+            athlete=self.athlete, activity_id="1001",
+            candidates=[self.make_candidate()],
+            activity=SimpleNamespace(start_time=ACHIEVED_AT, total_distance=5000),
+        )
+        self.assertFalse(result.already_processed)
+        self.assertEqual(result.records_created, 1)
+        stored.refresh_from_db()
+        self.assertTrue(stored.records_processed)
+        self.assertEqual(stored.distance_meters, Decimal("5100"))

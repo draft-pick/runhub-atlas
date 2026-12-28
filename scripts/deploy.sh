@@ -116,6 +116,10 @@ echo "Backup created: $BACKUP"
 # MIGRATIONS
 # ============================================================
 
+echo "Stopping Garmin worker for migrations..."
+
+"${COMPOSE[@]}" stop garmin-worker
+
 echo "Applying migrations..."
 
 "${COMPOSE[@]}" run --rm --no-deps backend \
@@ -136,7 +140,7 @@ echo "Collecting static files..."
 
 echo "Restarting backend..."
 
-"${COMPOSE[@]}" up -d --no-build backend
+"${COMPOSE[@]}" up -d --no-build backend garmin-worker
 
 # ============================================================
 # PUBLISH STATIC FILES

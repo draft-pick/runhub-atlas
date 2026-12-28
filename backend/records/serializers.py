@@ -2,7 +2,7 @@ from django.utils import timezone
 
 from rest_framework import serializers
 
-from .models import GarminSyncState, PersonalRecord
+from .models import GarminSyncState, PersonalRecord, ProcessedActivity
 
 
 # ============================================================
@@ -185,6 +185,7 @@ class GarminSyncStateSerializer(serializers.ModelSerializer):
         return (
             obj.athlete
             .processed_garmin_activities
+            .filter(records_processed=True)
             .count()
         )
 
@@ -297,3 +298,18 @@ class GarminSyncRequestSerializer(serializers.Serializer):
             ),
         },
     )
+
+
+class ActivitySummarySerializer(serializers.ModelSerializer):
+    has_track = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProcessedActivity
+        fields = (
+            "activity_id", "started_at", "distance_meters",
+            "has_track", "track_point_count", "track_checked_at",
+        )
+        read_only_fields = fields
+
+    def get_has_track(self, obj):
+        return obj.track_point_count >= 2

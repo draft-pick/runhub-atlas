@@ -8,7 +8,8 @@ from records.models import (
     ProcessedActivity,
 )
 
-from .record_calculator import RecordCandidate
+from .fit_parser import FitActivity
+from .record_calculator import RecordCandidate, normalize_distance
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +34,7 @@ def update_personal_records(
     athlete,
     activity_id: str,
     candidates: list[RecordCandidate],
+    activity: FitActivity | None = None,
 ) -> RecordUpdateResult:
     """
     Сохраняет новые личные рекорды и обновляет
@@ -61,12 +63,18 @@ def update_personal_records(
 
     # Проверяем, была ли тренировка обработана ранее.
 
-    _, created = ProcessedActivity.objects.get_or_create(
+    processed, created = ProcessedActivity.objects.get_or_create(
         athlete=athlete,
         activity_id=activity_id,
+        defaults={"records_processed": False},
     )
 
-    if not created:
+    if activity is not None and processed.distance_meters is None:
+        processed.started_at = activity.start_time
+        processed.distance_meters = normalize_distance(activity.total_distance)
+        processed.save(update_fields=["started_at", "distance_meters"])
+
+    if not created and processed.records_processed:
         return RecordUpdateResult(
             activity_id=activity_id,
             already_processed=True,
@@ -177,6 +185,9 @@ def update_personal_records(
         )
 
         records_improved += 1
+
+    processed.records_processed = True
+    processed.save(update_fields=["records_processed"])
 
     return RecordUpdateResult(
         activity_id=activity_id,

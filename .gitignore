@@ -71,3 +71,8 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 *.swp
+
+# Browser verification artifacts
+frontend/test-results/
+frontend/playwright-report/
+frontend/dist-recap-test/

@@ -10,6 +10,10 @@ from .views import (
     PersonalRecordListView,
     PublicPersonalRecordListView,
     RecordDistanceListView,
+    RunningStatisticsView,
+    ActivityListView,
+    ActivityTrackView,
+    RecapView,
 )
 
 
@@ -28,6 +32,13 @@ urlpatterns = [
         RecordDistanceListView.as_view(),
         name="record-distances",
     ),
+
+    path("statistics/", RunningStatisticsView.as_view(), name="running-statistics"),
+
+    path("activities/", ActivityListView.as_view(), name="activity-list"),
+    path("activities/<str:activity_id>/track/", ActivityTrackView.as_view(), name="activity-track"),
+
+    path("recap/", RecapView.as_view(), name="recap"),
 
     # Garmin integration
     path(
