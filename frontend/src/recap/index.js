@@ -1,8 +1,10 @@
 import { createOrbitRenderer } from './renderer.js';
+import { createRouteDnaRenderer } from './route-dna.js';
 import { templates } from './templates.js';
 
 const registry = new Map([
     ['orbit', { config: templates.orbit, createRenderer: createOrbitRenderer }],
+    ['route-dna', { config: templates['route-dna'], createRenderer: createRouteDnaRenderer }],
 ]);
 
 export function registerRecapTemplate(id, { config, createRenderer }) {

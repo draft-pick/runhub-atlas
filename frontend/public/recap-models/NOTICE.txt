@@ -1,0 +1,9 @@
+MediaPipe Pose Landmarker Lite, FP16, version 1
+License: Apache License 2.0 (see LICENSE).
+Upstream model card: https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite
+Original distribution: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+SHA-256: 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+
+The model is hosted locally by RUNHUB Atlas. No runtime download from a third-party
+model provider is required. The MediaPipe runtime is distributed separately under
+Apache-2.0 with its upstream LICENSE and NOTICE.

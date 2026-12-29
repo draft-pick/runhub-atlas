@@ -1,5 +1,24 @@
 {
     "recap": {
+        "orbit": {
+            "settings": "Orbit settings",
+            "periodPosition": "Year / month position",
+            "classic": "Composition centre",
+            "left": "Top left",
+            "center": "Top centre",
+            "right": "Top right",
+            "periodSize": "Year / month size · {{percent}}%",
+            "sizeLabel": "Year / month size",
+            "routeShape": "Route area shape",
+            "oval": "Oval",
+            "sides": "Left and right sides",
+            "rectangle": "Rectangle",
+            "routeHeight": "Route area height · {{percent}}%",
+            "heightLabel": "Route area height",
+            "routePosition": "Route position: higher — lower",
+            "hint": "Reduce the area height, then move routes down to reveal your background. Preview and exports use the same settings.",
+            "reset": "Reset Orbit settings"
+        },
         "open": "Create Atlas Recap",
         "back": "Back to records",
         "subtitle": "Your runs. Your routes. A story that never stops.",
@@ -35,7 +54,38 @@
         "backgroundDecode": "Could not read the image. Try JPEG, PNG or WebP.",
         "saveImage": "Final image · PNG",
         "savingImage": "Saving the final poster",
-        "fasterLoop": "The pause before repeating is shorter, so the next cycle starts almost immediately."
+        "fasterLoop": "The pause before repeating is shorter, so the next cycle starts almost immediately.",
+        "template": "Template",
+        "dna": {
+            "settings": "Route DNA settings",
+            "photo": "Athlete photo",
+            "replacePhoto": "Replace athlete photo",
+            "removePhoto": "Remove athlete photo",
+            "photoHint": "One person, head to toe. Keep the head, hands and feet in frame. Pose and proportions are preserved.",
+            "maskPreview": "Extracted silhouette preview",
+            "loadingModel": "Loading the local model…",
+            "processing": "Extracting your silhouette…",
+            "edge": "Contour definition",
+            "density": "Route density",
+            "lineWidth": "Line width",
+            "glow": "Glow",
+            "color": "Route colour",
+            "lime": "Lime",
+            "white": "White",
+            "cyan": "Cyan",
+            "privacy": "Atlas processes the photo on your device. The model loads from our server; your photo is not uploaded.",
+            "noRoutes": "No GPS routes in this period. Choose another period or wait for sync.",
+            "errors": {
+                "DNA_NO_PERSON": "No person detected. Choose a clear head-to-toe photo of one person.",
+                "DNA_MULTIPLE_PEOPLE": "Multiple people detected. Route DNA needs a photo of one athlete.",
+                "DNA_NO_MASK": "Could not extract a silhouette. Try another photo or lower contour definition.",
+                "DNA_IMAGE_TYPE": "Choose a JPEG, PNG, WebP, AVIF or HEIC photo.",
+                "DNA_IMAGE_SIZE": "Photo is too large: maximum 20 MB and 40 megapixels.",
+                "DNA_IMAGE_DECODE": "Could not read the photo. Try JPEG, PNG or WebP.",
+                "DNA_UNSUPPORTED": "This browser cannot process photos locally. Use a modern browser with WebAssembly and Web Workers.",
+                "DNA_PROCESSING_FAILED": "Could not process the photo. Check the connection for loading the model and try again."
+            }
+        }
     },
     "app": {
         "name": "RUNHUB Atlas",

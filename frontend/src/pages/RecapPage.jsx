@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Empty, Progress, Select, Slider, Spin } from 'antd';
 import { FiArrowLeft, FiDownload, FiPause, FiPlay, FiRefreshCw, FiX, FiImage } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+import OrbitSettings from '@/components/OrbitSettings';
+import RouteDnaSettings from '@/components/RouteDnaSettings';
+import { segmentAthlete } from '@/recap/silhouette/client';
+import { createSilhouette } from '@/recap/silhouette/mask';
 import recordsApi from '@/api/records';
 import { createRecapRenderer } from '@/recap/index';
 import { loadRecapFonts } from '@/recap/renderer';
@@ -38,6 +42,23 @@ export default function RecapPage() {
     const [exportFormat, setExportFormat] = useState(null);
     const backgroundRequest = useRef(0);
     const backgroundInput = useRef(null);
+    const [templateId, setTemplateId] = useState('orbit');
+    const [orbitLayout, setOrbitLayout] = useState({ periodPosition: 'classic', periodSize: 100, routeShape: 'oval', routePosition: 50, routeHeight: 100 });
+    const [dnaPhoto, setDnaPhoto] = useState(null);
+    const [dnaProcessing, setDnaProcessing] = useState(false);
+    const [dnaStage, setDnaStage] = useState('loading');
+    const [dnaError, setDnaError] = useState(null);
+    const [dnaSettings, setDnaSettings] = useState({ threshold: 0.5, density: 2, lineWidth: 2, glow: 0.35, color: '#BDF550' });
+    const dnaController = useRef(null);
+    const silhouette = useMemo(() => {
+        try { return createSilhouette(dnaPhoto, dnaSettings.threshold); } catch { return null; }
+    }, [dnaPhoto, dnaSettings.threshold]);
+    const dnaReady = templateId !== 'route-dna' || Boolean(silhouette && data?.route_count > 0);
+    const renderOptions = useMemo(() => ({
+        templateId, duration, locale: i18n.resolvedLanguage || i18n.language,
+        backgroundImage: backgroundImage?.canvas, backgroundDim, silhouette, orbitLayout,
+        dnaDensity: dnaSettings.density, dnaLineWidth: dnaSettings.lineWidth, dnaGlow: dnaSettings.glow, dnaColor: dnaSettings.color,
+    }), [templateId, duration, i18n.resolvedLanguage, i18n.language, backgroundImage, backgroundDim, silhouette, orbitLayout, dnaSettings.density, dnaSettings.lineWidth, dnaSettings.glow, dnaSettings.color]);
     const canvas = useRef(null);
     const renderer = useRef(null);
     const time = useRef(0);
@@ -48,7 +69,7 @@ export default function RecapPage() {
     useEffect(() => {
         mounted.current = true;
         supportsMp4().then((supported) => { if (mounted.current) setMp4Supported(supported); }).catch(() => { if (mounted.current) setMp4Supported(false); });
-        return () => { mounted.current = false; exportController.current?.abort(); };
+        return () => { mounted.current = false; exportController.current?.abort(); dnaController.current?.abort(); };
     }, []);
 
     useEffect(() => {
@@ -73,7 +94,7 @@ export default function RecapPage() {
         async function begin() {
             await loadRecapFonts();
             if (cancelled || !canvas.current) return;
-            const instance = createRecapRenderer(data, { duration, locale, cacheScale: 0.5, backgroundImage: backgroundImage?.canvas, backgroundDim });
+            const instance = createRecapRenderer(data, { ...renderOptions, cacheScale: 0.5 });
             renderer.current = instance;
             time.current %= duration;
             instance.render(canvas.current, time.current);
@@ -94,11 +115,36 @@ export default function RecapPage() {
             cancelled = true; cancelAnimationFrame(frame);
             renderer.current?.dispose(); renderer.current = null;
         };
-    }, [data, loading, duration, locale, playing, busy, backgroundImage, backgroundDim]);
+    }, [data, loading, duration, playing, busy, renderOptions]);
 
     useEffect(() => () => {
         if (backgroundImage) backgroundImage.canvas.width = backgroundImage.canvas.height = 1;
     }, [backgroundImage]);
+
+    useEffect(() => () => {
+        if (silhouette) {
+            silhouette.canvas.width = silhouette.canvas.height = 1;
+            silhouette.outline.width = silhouette.outline.height = 1;
+            silhouette.portrait.width = silhouette.portrait.height = 1;
+        }
+    }, [silhouette]);
+
+    useEffect(() => () => {
+        if (dnaPhoto?.source) dnaPhoto.source.width = dnaPhoto.source.height = 1;
+    }, [dnaPhoto]);
+
+    async function chooseAthlete(file) {
+        dnaController.current?.abort();
+        const controller = new AbortController(); dnaController.current = controller;
+        setDnaProcessing(true); setDnaError(null); setDnaStage('loading'); setResult(null);
+        try {
+            const photo = await segmentAthlete(file, { signal: controller.signal, onStage: (stage) => { if (mounted.current && !controller.signal.aborted) setDnaStage(stage); } });
+            if (mounted.current && !controller.signal.aborted) { setDnaPhoto({ ...photo, name: file.name }); time.current = 0; setPosition(0); }
+            else if (photo.source) photo.source.width = photo.source.height = 1;
+        } catch (error) {
+            if (mounted.current && error.name !== 'AbortError') setDnaError(error.message);
+        } finally { if (mounted.current && dnaController.current === controller) setDnaProcessing(false); }
+    }
 
     async function chooseBackground(event) {
         const file = event.target.files?.[0];
@@ -122,20 +168,20 @@ export default function RecapPage() {
     useEffect(() => () => { if (result?.url) URL.revokeObjectURL(result.url); }, [result]);
 
     async function generate(format) {
-        if (!data?.activity_count || busy || backgroundLoading) return;
+        if (!data?.activity_count || busy || backgroundLoading || dnaProcessing || !dnaReady) return;
         const controller = new AbortController(); exportController.current = controller;
         setBusy(true); setExportFormat(format); setPlaying(false); setError(null); setProgress(0); setResult(null);
         let instance;
         try {
             await loadRecapFonts();
             controller.signal.throwIfAborted();
-            instance = createRecapRenderer(data, { duration, locale, backgroundImage: backgroundImage?.canvas, backgroundDim });
+            instance = createRecapRenderer(data, renderOptions);
             const options = { signal: controller.signal, onProgress: (value) => { if (mounted.current) setProgress(Math.round(value * 100)); } };
             const blob = await (format === 'png' ? exportPoster(instance, options) : format === 'webp' ? exportWebp(instance, options) : exportMp4(instance, options));
             controller.signal.throwIfAborted();
             if (mounted.current) setResult({
                 url: URL.createObjectURL(blob), size: blob.size,
-                filename: `atlas-recap-${year}${period === 'month' ? `-${String(month).padStart(2, '0')}` : ''}.${format}`,
+                filename: `atlas-recap-${templateId === 'route-dna' ? 'route-dna-' : ''}${year}${period === 'month' ? `-${String(month).padStart(2, '0')}` : ''}.${format}`,
             });
         } catch (error) { if (error.name !== 'AbortError' && mounted.current) setError(error); }
         finally { instance?.dispose(); if (mounted.current) setBusy(false); exportController.current = null; }
@@ -169,6 +215,17 @@ export default function RecapPage() {
                     )}
                 </div>
                 <aside className="atlas-recap-controls">
+                    <div className="atlas-recap-template-picker">
+                        <label htmlFor="recap-template">{t('recap.template')}</label>
+                        <Select id="recap-template" aria-label={t('recap.template')} value={templateId} disabled={busy || dnaProcessing} options={[{ value: 'orbit', label: 'Orbit' }, { value: 'route-dna', label: 'Route DNA' }]} onChange={(value) => { setTemplateId(value); setResult(null); setError(null); time.current = 0; setPosition(0); }} />
+                    </div>
+                    {templateId === 'orbit' && <OrbitSettings settings={orbitLayout} disabled={busy} onSettings={(patch) => { setOrbitLayout((value) => ({ ...value, ...patch })); setResult(null); }} />}
+                    {templateId === 'route-dna' && <RouteDnaSettings photo={dnaPhoto} silhouette={silhouette} settings={dnaSettings}
+                        onSettings={(patch) => { setDnaSettings((value) => ({ ...value, ...patch })); setResult(null); }}
+                        onPhoto={chooseAthlete} onRemove={() => { setDnaPhoto(null); setDnaError(null); setResult(null); }}
+                        processing={dnaProcessing} stage={dnaStage} onCancel={() => dnaController.current?.abort()}
+                        error={dnaError || (dnaPhoto && !silhouette ? 'DNA_NO_MASK' : null)} disabled={busy} noRoutes={data && !loading && data.route_count === 0} />}
+
                     <div className="atlas-recap-panel">
                         <h2>{t('recap.periodTitle')}</h2>
                         <div className="atlas-recap-periods" role="group" aria-label={t('recap.periodTitle')}>
@@ -202,9 +259,9 @@ export default function RecapPage() {
                     <div className="atlas-recap-panel">
                         <h2>{t('recap.export')}</h2>
                         <p className="atlas-recap-spec">1080 × 1920 · 30 FPS · 9:16</p>
-                        <Button type="primary" icon={<FiDownload />} block disabled={busy || backgroundLoading || loading || !data?.activity_count || !mp4Supported} onClick={() => generate('mp4')}>MP4 · H.264</Button>
-                        <Button icon={<FiImage />} block disabled={busy || backgroundLoading || loading || !data?.activity_count} onClick={() => generate('png')}>{t('recap.saveImage')}</Button>
-                        <Button icon={<FiDownload />} block disabled={busy || backgroundLoading || loading || !data?.activity_count} onClick={() => generate('webp')}>Animated WebP</Button>
+                        <Button type="primary" icon={<FiDownload />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count || !mp4Supported} onClick={() => generate('mp4')}>MP4 · H.264</Button>
+                        <Button icon={<FiImage />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count} onClick={() => generate('png')}>{t('recap.saveImage')}</Button>
+                        <Button icon={<FiDownload />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count} onClick={() => generate('webp')}>Animated WebP</Button>
                         {mp4Supported === false && <p className="atlas-recap-note">{t('recap.noMp4')}</p>}
                         {busy && <><Progress percent={progress} showInfo={false} /><Button block icon={<FiX />} onClick={() => exportController.current?.abort()}>{t('recap.cancel')}</Button></>}
                         {result && <div className="atlas-recap-result"><a href={result.url} download={result.filename}><FiDownload /> {t('recap.download')}</a><span>{(result.size / 1024 / 1024).toFixed(2)} MB</span>{result.size > 5 * 1024 * 1024 && <p>{t('recap.largeFile')}</p>}</div>}

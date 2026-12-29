@@ -1,17 +1,42 @@
 import { random } from './shatter.js';
 import { clamp } from './timeline.js';
+import { orbitRouteArea } from './orbit-layout.js';
 
-export function prepareRoutes(activities, width, height, seed) {
+export function prepareRoutes(activities, width, height, seed, options) {
     const rng = random(seed);
     const count = activities.filter((a) => a.route).length;
+    const area = options ? orbitRouteArea(width, height, options) : null;
     let routeIndex = 0;
     return activities.map((activity) => {
         if (!activity.route) return null;
         const angle = routeIndex++ * 2.3999632297;
         const ring = 0.72 + (routeIndex % 4) * 0.075;
-        const cx = width / 2 + Math.cos(angle) * width * 0.38 * ring;
-        const cy = height * 0.49 + Math.sin(angle) * height * 0.265 * ring;
-        const size = Math.max(66, Math.min(156, 1000 / Math.sqrt(Math.max(1, count)))) * (0.9 + rng() * 0.5);
+        let cx = width / 2 + Math.cos(angle) * width * 0.38 * ring;
+        let cy = height * 0.49 + Math.sin(angle) * height * 0.265 * ring;
+        let size = Math.max(66, Math.min(156, 1000 / Math.sqrt(Math.max(1, count)))) * (0.9 + rng() * 0.5);
+        if (area) {
+            size = Math.min(size, area.height * 0.45, area.width * 0.2);
+            const padding = size * 0.65;
+            if (options.routeShape === 'sides') {
+                const index = routeIndex - 1;
+                const side = index % 2;
+                const sideCount = Math.ceil((count - side) / 2);
+                const laneWidth = area.width * 0.22;
+                size = Math.min(size, laneWidth * 0.85);
+                const inset = size * 0.65;
+                cx = side ? area.left + area.width - laneWidth / 2 : area.left + laneWidth / 2;
+                cy = area.top + inset + (area.height - inset * 2) * (sideCount <= 1 ? 0.5 : Math.floor(index / 2) / (sideCount - 1));
+            } else if (options.routeShape === 'rectangle') {
+                const columns = Math.max(1, Math.ceil(Math.sqrt(count * area.width / area.height)));
+                const rows = Math.max(1, Math.ceil(count / columns));
+                const index = routeIndex - 1;
+                cx = area.left + padding + (area.width - padding * 2) * (columns === 1 ? 0.5 : index % columns / (columns - 1));
+                cy = area.top + padding + (area.height - padding * 2) * (rows === 1 ? 0.5 : Math.floor(index / columns) / (rows - 1));
+            } else {
+                cx = area.left + area.width / 2 + Math.cos(angle) * (area.width / 2 - padding) * ring;
+                cy = area.top + area.height / 2 + Math.sin(angle) * (area.height / 2 - padding) * ring;
+            }
+        }
         const points = [], lengths = [];
         let total = 0;
         const path = new Path2D();

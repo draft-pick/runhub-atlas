@@ -9,7 +9,7 @@ function surface(width, height) {
     return canvas;
 }
 
-export function createOrbitRenderer(data, options = {}) {
+export function createPosterRenderer(data, options = {}) {
     const template = configureTemplate(options);
     const { width, height, accent, background, text, muted } = template;
     const cacheScale = Math.max(0.25, Math.min(1, options.cacheScale || 1));
@@ -17,13 +17,14 @@ export function createOrbitRenderer(data, options = {}) {
     const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
     const period = data.period === 'year' ? String(data.year) : new Intl.DateTimeFormat(locale, { month: 'long' })
         .format(new Date(data.year, data.month - 1, 1)).toUpperCase();
-    const routes = prepareRoutes(data.activities, width, height, template.seed);
+    const customBody = options.createBody?.({ data, template, cacheScale, locale });
+    const routes = customBody ? [] : prepareRoutes(data.activities, width, height, template.seed, options.orbitLayout);
     const fragments = voronoiFragments(width, height, template.fragments, template.seed);
-    const routeLayer = surface(Math.round(width * cacheScale), Math.round(height * cacheScale));
+    const routeLayer = surface(customBody ? 1 : Math.round(width * cacheScale), customBody ? 1 : Math.round(height * cacheScale));
     const routeCtx = routeLayer.getContext('2d', { willReadFrequently: true });
     routeCtx.scale(cacheScale, cacheScale);
     let cachedCompleted = 0;
-    const initial = surface(routeLayer.width, routeLayer.height), finished = surface(routeLayer.width, routeLayer.height);
+    const initial = surface(Math.round(width * cacheScale), Math.round(height * cacheScale)), finished = surface(initial.width, initial.height);
     const isRu = locale.startsWith('ru');
 
     function drawBase(ctx) {
@@ -70,35 +71,44 @@ export function createOrbitRenderer(data, options = {}) {
     function composition(ctx, build, pulse = 0) {
         drawBase(ctx);
         const metrics = accumulation(data.activities, build);
-        cacheRoutes(metrics.completed);
-        ctx.drawImage(routeLayer, 0, 0, width, height);
-        const currentRoute = routes[metrics.completed];
-        if (currentRoute && metrics.fraction > 0) {
-            ctx.strokeStyle = accent; ctx.lineWidth = 3;
-            traceRoute(ctx, currentRoute, metrics.fraction);
-        }
-        if (pulse > 0) {
-            ctx.fillStyle = '#e8ffc2'; ctx.shadowColor = accent; ctx.shadowBlur = 10;
-            // Bounded pulse count keeps preview responsive for large years.
-            const step = Math.max(1, Math.ceil(routes.length / 36));
-            for (let i = 0; i < routes.length; i += step) {
-                if (!routes[i]) continue;
-                const point = routePoint(routes[i], pulse * 1.4 + i * 0.137);
-                if (point) { ctx.beginPath(); ctx.arc(point[0], point[1], 3.2, 0, Math.PI * 2); ctx.fill(); }
+        if (customBody) customBody.draw(ctx, { build, pulse, metrics });
+        else {
+            cacheRoutes(metrics.completed);
+            ctx.drawImage(routeLayer, 0, 0, width, height);
+            const currentRoute = routes[metrics.completed];
+            if (currentRoute && metrics.fraction > 0) {
+                ctx.strokeStyle = accent; ctx.lineWidth = 3;
+                traceRoute(ctx, currentRoute, metrics.fraction);
             }
-            ctx.shadowBlur = 0;
+            if (pulse > 0) {
+                ctx.fillStyle = '#e8ffc2'; ctx.shadowColor = accent; ctx.shadowBlur = 10;
+                // Bounded pulse count keeps preview responsive for large years.
+                const step = Math.max(1, Math.ceil(routes.length / 36));
+                for (let i = 0; i < routes.length; i += step) {
+                    if (!routes[i]) continue;
+                    const point = routePoint(routes[i], pulse * 1.4 + i * 0.137);
+                    if (point) { ctx.beginPath(); ctx.arc(point[0], point[1], 3.2, 0, Math.PI * 2); ctx.fill(); }
+                }
+                ctx.shadowBlur = 0;
+            }
+            const total = Number(data.total_distance_meters);
+            const fill = total > 0 ? metrics.distance / total : build;
+            const layout = options.orbitLayout || {};
+            const atTop = layout.periodPosition && layout.periodPosition !== 'classic';
+            const alignment = atTop ? layout.periodPosition : 'center';
+            const x = alignment === 'left' ? 86 : alignment === 'right' ? width - 86 : width / 2;
+            const fontSize = (data.period === 'year' ? 395 : 248) * Math.max(0.2, Math.min(1.2, (layout.periodSize ?? 100) / 100));
+            ctx.textAlign = alignment;
+            ctx.font = `800 ${fontSize}px "Barlow Condensed", "Manrope Variable", sans-serif`;
+            ctx.lineWidth = 2; ctx.strokeStyle = '#ecf6e780';
+            const baseline = atTop ? 330 + fontSize * 0.82 : 1020;
+            const glyphHeight = fontSize * 0.86;
+            ctx.strokeText(period, x, baseline, width - 172);
+            ctx.save(); ctx.beginPath(); ctx.rect(60, baseline - glyphHeight * fill - 4, width - 120, glyphHeight * fill + 12); ctx.clip();
+            ctx.fillStyle = accent; ctx.fillText(period, x, baseline, width - 172); ctx.restore();
+            ctx.fillStyle = text; ctx.font = '600 23px "Manrope Variable", sans-serif';
+            ctx.fillText(data.period === 'year' ? (isRu ? 'ГОД В ДВИЖЕНИИ' : 'YOUR YEAR IN MOTION') : String(data.year), x, baseline + (atTop ? 46 : 88));
         }
-        const total = Number(data.total_distance_meters);
-        const fill = total > 0 ? metrics.distance / total : build;
-        ctx.textAlign = 'center';
-        ctx.font = `800 ${data.period === 'year' ? 395 : 248}px "Barlow Condensed", "Manrope Variable", sans-serif`;
-        ctx.lineWidth = 2; ctx.strokeStyle = '#ecf6e780';
-        const baseline = 1020, top = data.period === 'year' ? 695 : 800;
-        ctx.strokeText(period, width / 2, baseline, width - 140);
-        ctx.save(); ctx.beginPath(); ctx.rect(60, baseline - (baseline - top) * fill - 4, width - 120, (baseline - top) * fill + 12); ctx.clip();
-        ctx.fillStyle = accent; ctx.fillText(period, width / 2, baseline, width - 140); ctx.restore();
-        ctx.fillStyle = text; ctx.font = '600 23px "Manrope Variable", sans-serif';
-        ctx.fillText(data.period === 'year' ? (isRu ? 'ГОД В ДВИЖЕНИИ' : 'YOUR YEAR IN MOTION') : String(data.year), width / 2, 1108);
         ctx.textAlign = 'left'; ctx.fillStyle = text;
         ctx.font = '700 138px "Barlow Condensed", sans-serif';
         ctx.fillText(number.format(metrics.distance / 1000), 86, 1550, 570);
@@ -146,9 +156,15 @@ export function createOrbitRenderer(data, options = {}) {
             ctx.restore();
         },
         dispose() {
+            customBody?.dispose();
             [routeLayer, initial, finished].forEach((canvas) => { canvas.width = 1; canvas.height = 1; });
         },
     };
+}
+
+
+export function createOrbitRenderer(data, options = {}) {
+    return createPosterRenderer(data, options);
 }
 
 

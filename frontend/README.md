@@ -141,3 +141,51 @@ animation frame. PNG therefore always includes final mileage, count and every ro
 even when playback is paused at zero. Changing/removing the background invalidates
 previous downloads. Starting/repeating a loop now has about 0.1 s of combined idle
 time at the default 8 s, versus about 0.52 s before; the first/last frames still match.
+
+## Route DNA
+
+The silhouette gradually reveals the original background-free photo from bottom to top as accumulated distance grows. GPS routes appear in two columns beside the athlete. The final image uses the fully revealed portrait.
+
+Choose **Route DNA** in Atlas Recap's template selector. Its own settings panel accepts
+one athlete photo, previews the extracted silhouette and controls contour definition,
+route density, line width, glow and colour. Background images remain an independent
+option. PNG, animated WebP and MP4 use the same template and final metrics.
+
+The photo is decoded locally without cropping, retaining its aspect ratio, and resized
+to a maximum 1024-pixel long edge for inference. A dedicated worker first checks the
+number of people (up to two detections), then requests a segmentation mask for the
+single accepted person. Empty or multi-person images are rejected. The resized original photo stays locally in memory and is clipped to the binary mask.
+The background-free portrait is fitted without stretching. The preview should be checked
+for difficult poses/backgrounds; photo replacement and contour adjustment are available.
+
+`src/recap/silhouette/` contains the local processor, worker network policy and mask
+preparation. `src/recap/route-dna.js` places actual normalised GPS route shapes on both sides of
+the portrait; density can repeat those shapes but never changes training counts/distance.
+The shared poster engine handles branding, metrics, deterministic timing and transitions.
+Exports are disabled until a valid silhouette and GPS routes are available.
+
+MediaPipe Tasks Vision 1.5.0 (Apache-2.0) is pinned in the lockfile. Its module loader
+and WASM are copied from the installed package by `npm run prepare:recap-vision`
+(predev/prebuild hooks); generated copies in `public/recap-vision/` are ignored by git.
+The version-1 Lite model is vendored in `public/recap-models/` with its source, licence
+and SHA-256. Builds validate its checksum and make no external model download.
+All runtime assets use Atlas's origin; the worker rejects cross-origin fetch/XHR,
+including optional SDK diagnostics. It is terminated after each job or cancellation,
+releasing the model and original bitmap. No photograph is uploaded or stored by Atlas.
+
+Model assets are lazily fetched rather than added to the small core precache. A
+same-origin Workbox CacheFirst cache makes them available offline after their first
+successful load. The first use therefore needs a connection to Atlas. The host should
+serve `.wasm` as `application/wasm`. When updating the model/runtime, update the pinned
+version, checksum and model cache version together. No server ML process is introduced.
+
+References: [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker),
+[upstream Lite model card and Apache-2.0 licence](https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite).
+
+Run `npm run test:route-dna:browser`. Real-model tests use
+`DNA_PERSON_IMAGE=/absolute/path/to/full-body.jpg`; optionally set `RECAP_REAL_DATA`
+to a private Recap response to verify real routes. No personal fixture is committed.
+The prototype has been checked in Chrome and desktop WebKit's mobile viewport; physical
+iPhone memory/thermal tests remain a separate hardware validation step.
+
+Orbit has separate layout settings for period alignment and size, oval, rectangular or left/right side route areas, area height and vertical position. Reduce the route area height before moving it down to reveal more of a photo background. Preview and all exports share these settings.

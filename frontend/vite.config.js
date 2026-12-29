@@ -85,7 +85,16 @@ export default defineConfig({
                     /^\/private-media(?:\/|$)/,
                 ],
 
-                runtimeCaching: [],
+                globIgnores: ['recap-vision/**', 'recap-models/**'],
+                runtimeCaching: [{
+                    urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/recap-(?:vision|models)\//.test(url.pathname),
+                    handler: 'CacheFirst',
+                    options: {
+                        cacheName: 'atlas-route-dna-models-v1',
+                        cacheableResponse: { statuses: [200] },
+                        expiration: { maxEntries: 8, maxAgeSeconds: 365 * 24 * 60 * 60 },
+                    },
+                }],
             },
 
             devOptions: {

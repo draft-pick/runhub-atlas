@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { maskGeometry } from '../src/recap/silhouette/mask.js';
 import { timeline, accumulation } from '../src/recap/timeline.js';
 import { voronoiFragments } from '../src/recap/shatter.js';
 import { animatedWebp } from '../src/recap/export/webp-mux.js';
@@ -54,4 +55,15 @@ test('cycle seam pause is shortened while last frame still matches the start', (
         const initialPause = duration * (0.0025 + 0.01);
         assert.ok(initialPause <= 0.151);
     }
+});
+
+
+test('silhouette geometry keeps natural proportions and removes photo appearance', () => {
+    const pixels = new Float32Array(20 * 30);
+    for (let y = 5; y < 25; y++) for (let x = 7; x < 13; x++) pixels[y * 20 + x] = 0.9;
+    const mask = maskGeometry(pixels, 20, 30, 0.5);
+    assert.equal(mask.width, 6); assert.equal(mask.height, 20);
+    assert.equal(mask.area, 120);
+    assert.ok(mask.binary.every((pixel) => pixel === 0 || pixel === 1));
+    assert.throws(() => maskGeometry(new Float32Array(20 * 30), 20, 30), /DNA_NO_MASK/);
 });

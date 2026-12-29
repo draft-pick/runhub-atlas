@@ -11,12 +11,18 @@
     "test:recap": "node --test tests/recap-unit.test.mjs",
     "test:recap:browser": "playwright test recap-browser.spec.mjs",
     "build:recap-test": "vite build --config tests/vite.recap.config.mjs",
-    "test:login:browser": "playwright test login-browser.spec.mjs"
+    "test:login:browser": "playwright test login-browser.spec.mjs",
+    "prepare:recap-vision": "node scripts/prepare-recap-vision.mjs",
+    "predev": "npm run prepare:recap-vision",
+    "prebuild": "npm run prepare:recap-vision",
+    "prebuild:recap-test": "npm run prepare:recap-vision",
+    "test:route-dna:browser": "playwright test route-dna-browser.spec.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@jsquash/webp": "^1.5.0",
+    "@mediapipe/tasks-vision": "1.5.0",
     "antd": "^6.7.2",
     "axios": "^1.21.1",
     "flag-icons": "^7.6.0",

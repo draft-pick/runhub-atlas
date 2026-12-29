@@ -35,3 +35,9 @@
     .atlas-recap-panel { padding: 18px; }
 }
 .atlas-recap-background-name { color: var(--atlas-text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.atlas-recap-template-picker { display: flex; flex-direction: column; gap: 8px; padding: 2px; }
+.atlas-recap-template-picker label { color: var(--atlas-text-secondary); font-size: 12px; }
+.atlas-route-dna-mask { display: grid; place-items: center; border: 1px solid var(--atlas-border); border-radius: 12px; overflow: hidden; background: repeating-conic-gradient(#101418 0% 25%, #1c232b 0% 50%) 0 0 / 20px 20px; }
+.atlas-route-dna-mask canvas { display: block; max-width: 100%; height: 280px; width: auto; }
+.atlas-route-dna-progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--atlas-text-secondary); }
+.atlas-route-dna-progress span { flex: 1; }

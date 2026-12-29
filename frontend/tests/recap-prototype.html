@@ -1,6 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recap prototype verification</title></head><body style="margin:0;background:#101418"><canvas id="poster" width="540" height="960" style="width:360px;height:640px"></canvas><script type="module">
 import '/src/styles/fonts.css';
+import { prepareRoutes } from '/src/recap/routes.js';
+window.prepareRoutes = prepareRoutes;
 import { createRecapRenderer } from '/src/recap/index.js';
+import { segmentAthlete } from '/src/recap/silhouette/client.js';
+import { createSilhouette } from '/src/recap/silhouette/mask.js';
 import { loadRecapFonts } from '/src/recap/renderer.js';
 import { exportPoster } from '/src/recap/export/png.js';
 import { loadBackgroundImage } from '/src/recap/background.js';
@@ -20,15 +24,16 @@ const activities = Array.from({length: 32}, (_, i) => ({
 window.data = {period: 'year', year: 2026, month: null, activity_count: activities.length,
     total_distance_meters: activities.reduce((sum, a) => sum + Number(a.distance_meters), 0), activities};
 window.backgroundImage = null;
+window.templateOptions = {};
 window.setRecap = (data) => {
     window.renderer?.dispose(); window.data = data;
-    window.renderer = createRecapRenderer(data, { cacheScale: 0.5, backgroundImage: window.backgroundImage });
+    window.renderer = createRecapRenderer(data, { cacheScale: 0.5, backgroundImage: window.backgroundImage, ...window.templateOptions });
     window.renderer.render(document.querySelector('canvas'), 4.8);
 };
 window.setRecap(window.data);
 window.draw = (time) => window.renderer.render(document.querySelector('canvas'), time);
 window.exportRecap = async (format, options = {}) => {
-    const renderer = createRecapRenderer(window.data, { backgroundImage: window.backgroundImage, ...options.template });
+    const renderer = createRecapRenderer(window.data, { backgroundImage: window.backgroundImage, ...window.templateOptions, ...options.template });
     try {
         const blob = await (format === 'png' ? exportPoster(renderer, options) : format === 'webp' ? exportWebp(renderer, options) : exportMp4(renderer, options));
         const base64 = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob); });
@@ -46,5 +51,16 @@ window.addBackground = async () => {
     return await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob); });
 };
 window.mp4Supported = await supportsMp4();
+window.segmentPhoto = async (base64, type = 'image/jpeg') => {
+    const bytes = Uint8Array.from(atob(base64), (value) => value.charCodeAt(0));
+    const photo = await segmentAthlete(new File([bytes], 'person.jpg', { type }));
+    window.dnaPhoto = photo;
+    window.silhouette = createSilhouette(photo);
+    return { width: photo.width, height: photo.height, maskWidth: window.silhouette.canvas.width, maskHeight: window.silhouette.canvas.height };
+};
+window.useDna = () => {
+    window.templateOptions = { templateId: 'route-dna', silhouette: window.silhouette, dnaDensity: 2, dnaLineWidth: 2, dnaGlow: 0.35 };
+    window.setRecap(window.data);
+};
 window.ready = true;
 </script></body></html>

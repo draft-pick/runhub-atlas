@@ -184,3 +184,86 @@ test('unsupported backgrounds show an error and do not break poster exports', as
     await expect(page.locator('.ant-alert')).toContainText('JPEG');
     await expect(page.getByRole('button', { name: /Final image|Итоговое изображение/ })).toBeEnabled();
 });
+
+test('Orbit layout moves the period to top corners and routes into a lower rectangle', async ({ page }) => {
+    await prototype(page);
+    const result = await page.evaluate(async () => {
+        const prepareRoutes = window.prepareRoutes;
+        const layout = { periodPosition: 'right', periodSize: 35, routeShape: 'rectangle', routeHeight: 30, routePosition: 100 };
+        const routes = prepareRoutes(window.data.activities, 1080, 1920, 7189, layout).filter(Boolean);
+        const bounds = routes.flatMap((r) => r.points.filter(Boolean));
+        const calls = [];
+        const original = CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...rest) {
+            if (text === '2026') calls.push({ text, x, y, align: this.textAlign, font: this.font });
+            return original.call(this, text, x, y, ...rest);
+        };
+        try {
+            for (const periodPosition of ['left', 'center', 'right']) {
+                window.templateOptions = { orbitLayout: { ...layout, periodPosition } };
+                window.setRecap({ ...window.data, period: 'year', year: 2026 });
+            }
+        } finally { CanvasRenderingContext2D.prototype.fillText = original; }
+        window.draw(0);
+        const canvas = document.querySelector('canvas'), ctx = canvas.getContext('2d');
+        const first = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        window.draw(8 - 1 / 30);
+        const last = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const exported = await window.exportRecap('png');
+        return { calls, minY: Math.min(...bounds.map((p) => p[1])), maxY: Math.max(...bounds.map((p) => p[1])), seam: first.every((v, i) => v === last[i]), size: exported.size };
+    });
+    for (const [align, x] of [['left', 86], ['center', 540], ['right', 994]]) {
+        expect(result.calls.some((call) => call.align === align && call.x === x && call.y < 500 && call.font.includes('138.25px'))).toBe(true);
+    }
+    expect(result.minY).toBeGreaterThan(1070);
+    expect(result.maxY).toBeLessThan(1400);
+    expect(result.seam).toBe(true);
+    expect(result.size).toBeGreaterThan(10000);
+});
+
+test('Orbit settings are editable and carried into PNG export', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('atlas-language', 'en'));
+    await prototype(page);
+    const data = await page.evaluate(() => window.data);
+    await mockRecapPage(page, data);
+    await page.goto('/recap');
+    await expect(page.getByRole('heading', { name: 'Orbit settings' })).toBeVisible();
+    await page.getByRole('combobox', { name: 'Year / month position' }).click();
+    await page.getByText('Top right', { exact: true }).click();
+    await page.getByRole('combobox', { name: 'Route area shape' }).click();
+    await page.getByText('Rectangle', { exact: true }).click();
+    await page.getByRole('combobox', { name: 'Route area shape' }).click();
+    await page.getByText('Left and right sides', { exact: true }).click();
+    await page.locator('#orbit-route-height').focus();
+    await page.keyboard.press('Home');
+    await expect(page.locator('#orbit-route-position')).not.toHaveAttribute('aria-disabled', 'true');
+    await page.locator('#orbit-route-position').focus();
+    await page.keyboard.press('End');
+    await page.getByRole('button', { name: 'Final image · PNG' }).click();
+    await expect(page.locator('.atlas-recap-result a')).toHaveAttribute('download', /\.png$/);
+    await page.getByRole('button', { name: 'Reset Orbit settings' }).click();
+    await expect(page.locator('.atlas-recap-result a')).toHaveCount(0);
+});
+
+
+test('Orbit side routes leave the centre clear and respect lower area settings', async ({ page }) => {
+    await prototype(page);
+    const samples = await page.evaluate(() => {
+        return [1, 2, 5, 32].map((count) => {
+            const activities = Array.from({ length: count }, () => ({ route: [[[-0.5, -0.5], [0.5, 0.5]]] }));
+            const routes = window.prepareRoutes(activities, 1080, 1920, 7189, { routeShape: 'sides', routeHeight: 30, routePosition: 100 });
+            return routes.map((route) => ({ cx: route.cx, points: route.points.filter(Boolean) }));
+        });
+    });
+    for (const routes of samples) {
+        expect(routes.filter((route) => route.cx < 540)).toHaveLength(Math.ceil(routes.length / 2));
+        expect(routes.filter((route) => route.cx > 540)).toHaveLength(Math.floor(routes.length / 2));
+        for (const route of routes) for (const [x, y] of route.points) {
+            expect(x < 320 || x > 760).toBe(true);
+            expect(x).toBeGreaterThan(80);
+            expect(x).toBeLessThan(1000);
+            expect(y).toBeGreaterThan(1070);
+            expect(y).toBeLessThan(1400);
+        }
+    }
+});
