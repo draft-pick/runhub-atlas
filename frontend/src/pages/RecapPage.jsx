@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Empty, Progress, Select, Slider, Spin } from 'antd';
-import { FiArrowLeft, FiDownload, FiPause, FiPlay, FiRefreshCw, FiX, FiImage } from 'react-icons/fi';
+import { FiArrowLeft, FiDownload, FiPause, FiPlay, FiRefreshCw, FiX, FiImage, FiSliders, FiCalendar, FiCircle, FiUser } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+import RecapIconChoices from '@/components/RecapIconChoices';
 import OrbitSettings from '@/components/OrbitSettings';
 import RouteDnaSettings from '@/components/RouteDnaSettings';
 import { segmentAthlete } from '@/recap/silhouette/client';
@@ -21,6 +22,10 @@ export default function RecapPage() {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const now = new Date();
+    const [mobilePanel, setMobilePanel] = useState(null);
+    const lastTool = useRef(null);
+    const toggleMobilePanel = (panel) => setMobilePanel((value) => value === panel ? null : panel);
+    const closeMobilePanel = () => { setMobilePanel(null); lastTool.current?.focus(); };
     const [period, setPeriod] = useState('year');
     const [year, setYear] = useState(now.getFullYear());
     const [month, setMonth] = useState(now.getMonth() + 1);
@@ -187,6 +192,15 @@ export default function RecapPage() {
         finally { instance?.dispose(); if (mounted.current) setBusy(false); exportController.current = null; }
     }
 
+    useEffect(() => {
+        if (!mobilePanel) return;
+        const onEscape = (event) => {
+            if (event.key === 'Escape') { setMobilePanel(null); lastTool.current?.focus(); }
+        };
+        document.addEventListener('keydown', onEscape);
+        return () => document.removeEventListener('keydown', onEscape);
+    }, [mobilePanel]);
+
     const years = [...new Set([now.getFullYear(), year, ...(data?.available_years || [])])].sort((a, b) => b - a);
     const months = Array.from({ length: 12 }, (_, index) => ({ value: index + 1, label: new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2026, index, 1)) }));
 
@@ -196,6 +210,16 @@ export default function RecapPage() {
                 <Button type="text" icon={<FiArrowLeft />} onClick={() => navigate('/records')} aria-label={t('recap.back')} />
                 <div><span className="atlas-recap-eyebrow">RUNHUB ATLAS</span><h1>Atlas Recap</h1><p>{t('recap.subtitle')}</p></div>
             </header>
+            <nav className="atlas-recap-mobile-tools" aria-label={t('recap.editor.tools')}>
+                {[
+                    ['period', FiCalendar, 'recap.periodTitle'], ['background', FiImage, 'recap.background'],
+                    ['settings', FiSliders, 'recap.editor.settings'], ['export', FiDownload, 'recap.export'],
+                ].map(([panel, Icon, label]) => <Button key={panel} className={`atlas-recap-tool atlas-recap-tool-${panel}`} icon={<Icon />} aria-label={t(label)} aria-expanded={mobilePanel === panel} aria-controls="recap-editor-controls" disabled={busy && panel !== 'export'} onClick={(event) => {
+                    lastTool.current = event.currentTarget;
+                    toggleMobilePanel(panel);
+                    if (panel === 'background' && !backgroundImage) backgroundInput.current?.click();
+                }} />)}
+            </nav>
             <div className="atlas-recap-layout">
                 <div className="atlas-recap-preview-column">
                     <div className="atlas-recap-poster" aria-busy={loading}>
@@ -214,10 +238,10 @@ export default function RecapPage() {
                         </div>
                     )}
                 </div>
-                <aside className="atlas-recap-controls">
+                <aside id="recap-editor-controls" className={`atlas-recap-controls${mobilePanel ? ' is-open' : ''}`} data-panel={mobilePanel || ''}>
+                    <Button className="atlas-recap-panel-close" type="text" icon={<FiX />} aria-label={t('recap.editor.close')} onClick={closeMobilePanel} />
                     <div className="atlas-recap-template-picker">
-                        <label htmlFor="recap-template">{t('recap.template')}</label>
-                        <Select id="recap-template" aria-label={t('recap.template')} value={templateId} disabled={busy || dnaProcessing} options={[{ value: 'orbit', label: 'Orbit' }, { value: 'route-dna', label: 'Route DNA' }]} onChange={(value) => { setTemplateId(value); setResult(null); setError(null); time.current = 0; setPosition(0); }} />
+                        <RecapIconChoices label={t('recap.template')} value={templateId} disabled={busy || dnaProcessing} options={[{ value: 'orbit', label: 'Orbit', icon: <FiCircle /> }, { value: 'route-dna', label: 'Route DNA', icon: <FiUser /> }]} onChange={(value) => { setTemplateId(value); setResult(null); setError(null); time.current = 0; setPosition(0); }} />
                     </div>
                     {templateId === 'orbit' && <OrbitSettings settings={orbitLayout} disabled={busy} onSettings={(patch) => { setOrbitLayout((value) => ({ ...value, ...patch })); setResult(null); }} />}
                     {templateId === 'route-dna' && <RouteDnaSettings photo={dnaPhoto} silhouette={silhouette} settings={dnaSettings}
@@ -226,7 +250,7 @@ export default function RecapPage() {
                         processing={dnaProcessing} stage={dnaStage} onCancel={() => dnaController.current?.abort()}
                         error={dnaError || (dnaPhoto && !silhouette ? 'DNA_NO_MASK' : null)} disabled={busy} noRoutes={data && !loading && data.route_count === 0} />}
 
-                    <div className="atlas-recap-panel">
+                    <div className="atlas-recap-panel atlas-recap-period-panel">
                         <h2>{t('recap.periodTitle')}</h2>
                         <div className="atlas-recap-periods" role="group" aria-label={t('recap.periodTitle')}>
                             {['month', 'year'].map((value) => <Button key={value} type={period === value ? 'primary' : 'default'} disabled={busy} onClick={() => setPeriod(value)} aria-pressed={period === value}>{t(`recap.${value}`)}</Button>)}
@@ -235,11 +259,11 @@ export default function RecapPage() {
                             <Select aria-label={t('recap.year')} value={year} disabled={busy} options={years.map((value) => ({ value, label: value }))} onChange={setYear} />
                             {period === 'month' && <Select aria-label={t('recap.month')} value={month} disabled={busy} options={months} onChange={setMonth} />}
                         </div>
-                        <Button type="text" icon={<FiRefreshCw />} onClick={() => setRevision((value) => value + 1)} disabled={busy || loading}>{t('recap.refresh')}</Button>
+                        <Button className="atlas-recap-refresh" aria-label={t('recap.refresh')} type="text" icon={<FiRefreshCw />} onClick={() => setRevision((value) => value + 1)} disabled={busy || loading}>{t('recap.refresh')}</Button>
                         {data && !loading && <p className="atlas-recap-note">{t('recap.dataSummary', { count: data.activity_count, routes: data.route_count })}</p>}
                         {data?.pending_tracks > 0 && <Alert type="info" showIcon title={t('recap.pending', { count: data.pending_tracks })} />}
                     </div>
-                    <div className="atlas-recap-panel">
+                    <div className="atlas-recap-panel atlas-recap-background-panel">
                         <h2>{t('recap.background')}</h2>
                         <input ref={backgroundInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden aria-label={t('recap.chooseBackground')} onChange={chooseBackground} disabled={busy || backgroundLoading} />
                         <Button icon={<FiImage />} loading={backgroundLoading} disabled={busy} onClick={() => backgroundInput.current?.click()}>{t(backgroundImage ? 'recap.replaceBackground' : 'recap.chooseBackground')}</Button>
@@ -256,12 +280,12 @@ export default function RecapPage() {
                         <label htmlFor="recap-duration">{t('recap.duration', { seconds: duration })}</label>
                         <Slider id="recap-duration" min={6} max={12} step={1} value={duration} disabled={busy} onChange={(value) => { setDuration(value); setResult(null); }} />
                     </div>
-                    <div className="atlas-recap-panel">
+                    <div className="atlas-recap-panel atlas-recap-export-panel">
                         <h2>{t('recap.export')}</h2>
                         <p className="atlas-recap-spec">1080 × 1920 · 30 FPS · 9:16</p>
-                        <Button type="primary" icon={<FiDownload />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count || !mp4Supported} onClick={() => generate('mp4')}>MP4 · H.264</Button>
-                        <Button icon={<FiImage />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count} onClick={() => generate('png')}>{t('recap.saveImage')}</Button>
-                        <Button icon={<FiDownload />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count} onClick={() => generate('webp')}>Animated WebP</Button>
+                        <Button type="primary" icon={<FiDownload />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count || !mp4Supported} aria-label="MP4 · H.264" onClick={() => generate('mp4')}><span className="atlas-recap-export-long">MP4 · H.264</span><span className="atlas-recap-export-short" aria-hidden="true">MP4</span></Button>
+                        <Button icon={<FiImage />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count} aria-label={t('recap.saveImage')} onClick={() => generate('png')}><span className="atlas-recap-export-long">{t('recap.saveImage')}</span><span className="atlas-recap-export-short" aria-hidden="true">PNG</span></Button>
+                        <Button icon={<FiDownload />} block disabled={busy || backgroundLoading || dnaProcessing || !dnaReady || loading || !data?.activity_count} aria-label="Animated WebP" onClick={() => generate('webp')}><span className="atlas-recap-export-long">Animated WebP</span><span className="atlas-recap-export-short" aria-hidden="true">WebP</span></Button>
                         {mp4Supported === false && <p className="atlas-recap-note">{t('recap.noMp4')}</p>}
                         {busy && <><Progress percent={progress} showInfo={false} /><Button block icon={<FiX />} onClick={() => exportController.current?.abort()}>{t('recap.cancel')}</Button></>}
                         {result && <div className="atlas-recap-result"><a href={result.url} download={result.filename}><FiDownload /> {t('recap.download')}</a><span>{(result.size / 1024 / 1024).toFixed(2)} MB</span>{result.size > 5 * 1024 * 1024 && <p>{t('recap.largeFile')}</p>}</div>}

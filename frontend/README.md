@@ -189,3 +189,5 @@ The prototype has been checked in Chrome and desktop WebKit's mobile viewport; p
 iPhone memory/thermal tests remain a separate hardware validation step.
 
 Orbit has separate layout settings for period alignment and size, oval, rectangular or left/right side route areas, area height and vertical position. Reduce the route area height before moving it down to reveal more of a photo background. Preview and all exports share these settings.
+
+On mobile, Recap is a full-screen editor with a large 9:16 preview. Side icons open bottom sheets for period, background, template settings and export. Template, date placement and route shape use icon buttons. Sheets close with their close button, the active tool or Escape. Export resolution remains 1080 × 1920. Layout checks cover 375 × 667 and 390 × 844 viewports, photo upload and PNG export.

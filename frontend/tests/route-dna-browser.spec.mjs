@@ -124,6 +124,7 @@ test('two-person photos are rejected', async ({ page }) => {
 
 test('Route DNA has separate photo/settings and enables export after extraction', async ({ page }, info) => {
     test.skip(!process.env.DNA_PERSON_IMAGE, 'Set DNA_PERSON_IMAGE');
+    await page.setViewportSize({ width: 375, height: 667 });
     await page.addInitScript(() => localStorage.setItem('atlas-language', 'en'));
     await prototype(page);
     const data = await page.evaluate(() => window.data);
@@ -138,17 +139,23 @@ test('Route DNA has separate photo/settings and enables export after extraction'
     });
     await page.goto('/recap');
     await expect(page.locator('.atlas-recap-poster canvas')).toBeVisible();
-    await page.getByRole('combobox', { name: 'Template', exact: true }).click();
-    await page.getByText('Route DNA', { exact: true }).click();
+    await page.getByRole('button', { name: 'Recap settings', exact: true }).click();
+    await page.getByRole('button', { name: 'Route DNA', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Route DNA settings' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Final image · PNG' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Final image · PNG', includeHidden: true })).toBeDisabled();
     await page.locator('input[aria-label="Athlete photo"]').setInputFiles(process.env.DNA_PERSON_IMAGE);
     await expect(page.getByRole('img', { name: 'Extracted silhouette preview' })).toBeVisible({ timeout: 30000 });
-    await expect(page.getByRole('button', { name: 'Final image · PNG' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Final image · PNG', includeHidden: true })).toBeEnabled();
+    await page.getByRole('button', { name: 'Background image', exact: true }).click();
+    await page.locator('.atlas-recap-background-panel input').setInputFiles(process.env.DNA_PERSON_IMAGE);
+    await expect(page.locator('#recap-background-dim')).toBeVisible();
+    await page.screenshot({ path: info.outputPath('route-dna-mobile-compact.png') });
+    await page.getByRole('button', { name: 'Export recap', exact: true }).click();
     await page.getByRole('button', { name: 'Final image · PNG' }).click();
     await expect(page.locator('.atlas-recap-result a')).toHaveAttribute('download', /route-dna.*\.png$/);
     await page.screenshot({ path: info.outputPath('route-dna-settings.png'), fullPage: true });
     const bytes = await readFile(process.env.DNA_PERSON_IMAGE);
+    await page.getByRole('button', { name: 'Recap settings', exact: true }).click();
     await page.locator('input[aria-label="Athlete photo"]').setInputFiles({ name: 'replacement.jpg', mimeType: 'image/jpeg', buffer: bytes });
     await expect(page.locator('.atlas-route-dna-settings .atlas-recap-background-name')).toHaveText('replacement.jpg');
     await expect(page.locator('.atlas-recap-result a')).toHaveCount(0);

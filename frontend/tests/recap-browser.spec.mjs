@@ -28,6 +28,12 @@ async function mockRecapPage(page, data) {
     });
 }
 
+async function editorPanel(page, name) {
+    await expect(page.locator('.atlas-recap-page')).toBeVisible();
+    const tool = page.locator(`.atlas-recap-tool-${name}`);
+    if (await tool.isVisible() && await tool.getAttribute('aria-expanded') !== 'true') await tool.click();
+}
+
 test('deterministic seamless preview and bounded frame time', async ({ page }, info) => {
     await prototype(page);
     const result = await page.evaluate(() => {
@@ -102,8 +108,10 @@ test('Recap page responds to period selection on mobile and desktop', async ({ p
     await page.goto('/recap');
     await expect(page.getByRole('heading', { name: 'Atlas Recap' })).toBeVisible();
     await expect(page.locator('.atlas-recap-poster canvas')).toBeVisible();
+    await editorPanel(page, 'period');
     await page.locator('.atlas-recap-periods button').first().click();
     await expect(page.locator('.atlas-recap-selects .ant-select')).toHaveCount(2);
+    await editorPanel(page, 'export');
     await expect(page.getByRole('button', { name: 'Animated WebP' })).toBeEnabled();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
@@ -133,8 +141,10 @@ test('background upload, final PNG download and removal work without uploading t
     page.on('request', (request) => { if (request.method() === 'POST') uploads.push(request.url()); });
     await page.goto('/recap');
     await expect(page.locator('.atlas-recap-poster canvas')).toBeVisible();
+    await editorPanel(page, 'background');
     await page.locator('input[type="file"]').setInputFiles({ name: 'background.png', mimeType: 'image/png', buffer: Buffer.from(fixture, 'base64') });
     await expect(page.locator('.atlas-recap-background-name')).toHaveText('background.png');
+    await editorPanel(page, 'export');
     await page.getByRole('button', { name: /Final image|Итоговое изображение/ }).click();
     const link = page.locator('.atlas-recap-result a');
     await expect(link).toHaveAttribute('download', /\.png$/);
@@ -148,6 +158,7 @@ test('background upload, final PNG download and removal work without uploading t
     expect(png.readUInt32BE(16)).toBe(1080);
     expect(png.readUInt32BE(20)).toBe(1920);
     expect(uploads).toEqual([]);
+    await editorPanel(page, 'background');
     await page.getByRole('button', { name: /Remove image|Убрать изображение/ }).click();
     await expect(page.locator('.atlas-recap-background-name')).toHaveCount(0);
     await expect(link).toHaveCount(0);
@@ -180,8 +191,10 @@ test('unsupported backgrounds show an error and do not break poster exports', as
     await mockRecapPage(page, data);
     await page.goto('/recap');
     await expect(page.locator('.atlas-recap-poster canvas')).toBeVisible();
+    await editorPanel(page, 'background');
     await page.locator('input[type="file"]').setInputFiles({ name: 'unsupported.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg></svg>') });
     await expect(page.locator('.ant-alert')).toContainText('JPEG');
+    await editorPanel(page, 'export');
     await expect(page.getByRole('button', { name: /Final image|Итоговое изображение/ })).toBeEnabled();
 });
 
@@ -227,20 +240,20 @@ test('Orbit settings are editable and carried into PNG export', async ({ page })
     const data = await page.evaluate(() => window.data);
     await mockRecapPage(page, data);
     await page.goto('/recap');
-    await expect(page.getByRole('heading', { name: 'Orbit settings' })).toBeVisible();
-    await page.getByRole('combobox', { name: 'Year / month position' }).click();
-    await page.getByText('Top right', { exact: true }).click();
-    await page.getByRole('combobox', { name: 'Route area shape' }).click();
-    await page.getByText('Rectangle', { exact: true }).click();
-    await page.getByRole('combobox', { name: 'Route area shape' }).click();
-    await page.getByText('Left and right sides', { exact: true }).click();
+    await editorPanel(page, 'settings');
+    await expect(page.getByRole('group', { name: 'Year / month position' })).toBeVisible();
+    await page.getByRole('button', { name: 'Top right', exact: true }).click();
+    await page.getByRole('button', { name: 'Rectangle', exact: true }).click();
+    await page.getByRole('button', { name: 'Left and right sides', exact: true }).click();
     await page.locator('#orbit-route-height').focus();
     await page.keyboard.press('Home');
     await expect(page.locator('#orbit-route-position')).not.toHaveAttribute('aria-disabled', 'true');
     await page.locator('#orbit-route-position').focus();
     await page.keyboard.press('End');
+    await editorPanel(page, 'export');
     await page.getByRole('button', { name: 'Final image · PNG' }).click();
     await expect(page.locator('.atlas-recap-result a')).toHaveAttribute('download', /\.png$/);
+    await editorPanel(page, 'settings');
     await page.getByRole('button', { name: 'Reset Orbit settings' }).click();
     await expect(page.locator('.atlas-recap-result a')).toHaveCount(0);
 });
@@ -266,4 +279,52 @@ test('Orbit side routes leave the centre clear and respect lower area settings',
             expect(y).toBeLessThan(1400);
         }
     }
+});
+
+test('mobile editor shows a large preview with side tools and floating settings', async ({ page }, info) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.addInitScript(() => localStorage.setItem('atlas-language', 'en'));
+    await prototype(page);
+    const data = await page.evaluate(() => window.data);
+    await mockRecapPage(page, data);
+    await page.goto('/recap');
+    const poster = page.locator('.atlas-recap-poster');
+    await expect(poster.locator('canvas')).toBeVisible();
+    const bounds = await poster.boundingBox();
+    expect(bounds.width).toBeGreaterThan(300);
+    expect(bounds.height).toBeGreaterThan(550);
+    await expect(page.locator('.atlas-recap-controls')).toBeHidden();
+    await page.screenshot({ path: info.outputPath('recap-mobile-editor.png') });
+    await page.getByRole('button', { name: 'Recap settings', exact: true }).click();
+    await expect(page.getByRole('group', { name: 'Template', exact: true })).toBeVisible();
+    await editorPanel(page, 'settings');
+    await expect(page.getByRole('group', { name: 'Year / month position' })).toBeVisible();
+    await page.getByRole('button', { name: 'Left and right sides', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Left and right sides', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const sheet = await page.locator('.atlas-recap-controls').boundingBox();
+    expect(Math.abs(sheet.y + sheet.height - 667)).toBeLessThan(2);
+    expect(sheet.height).toBeLessThan(335);
+    await expect(page.locator('.atlas-orbit-settings .atlas-recap-note')).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath('recap-mobile-settings.png') });
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(page.locator('.atlas-recap-controls')).toBeHidden();
+    const background = await page.evaluate(() => {
+        const canvas = document.createElement('canvas'); canvas.width = canvas.height = 20;
+        return canvas.toDataURL('image/png').split(',')[1];
+    });
+    await page.getByRole('button', { name: 'Background image', exact: true }).click();
+    await page.locator('.atlas-recap-background-panel input').setInputFiles({ name: 'background.png', mimeType: 'image/png', buffer: Buffer.from(background, 'base64') });
+    await expect(page.locator('#recap-background-dim')).toBeVisible();
+    await page.getByRole('button', { name: 'Export recap', exact: true }).click();
+    await editorPanel(page, 'export');
+    await page.getByRole('button', { name: 'Final image · PNG' }).click();
+    await expect(page.locator('.atlas-recap-result a')).toHaveAttribute('download', /\.png$/);
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(page.getByRole('button', { name: 'Export recap', exact: true })).toBeFocused();
+    await page.getByRole('button', { name: 'Choose a period', exact: true }).click();
+    await expect(page.getByRole('combobox', { name: 'Year', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.atlas-recap-controls')).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect((await poster.boundingBox()).width).toBeGreaterThan(370);
 });

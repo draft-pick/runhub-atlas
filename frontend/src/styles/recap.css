@@ -26,14 +26,7 @@
 .atlas-recap-result { padding: 14px; background: var(--atlas-background); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
 .atlas-recap-result a { color: var(--atlas-primary); font-weight: 700; display: flex; align-items: center; gap: 7px; }
 .atlas-recap-result span, .atlas-recap-result p { color: var(--atlas-text-secondary); font-size: 12px; margin: 0; }
-@media (max-width: 767px) {
-    .atlas-recap-page { padding: 16px 12px 28px; }
-    .atlas-recap-header { margin-bottom: 20px; gap: 8px; }
-    .atlas-recap-header h1 { font-size: 34px; }
-    .atlas-recap-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .atlas-recap-preview-column { width: 100%; max-width: 370px; margin: 0 auto; }
-    .atlas-recap-panel { padding: 18px; }
-}
+
 .atlas-recap-background-name { color: var(--atlas-text-secondary); font-size: 12px; overflow-wrap: anywhere; }
 .atlas-recap-template-picker { display: flex; flex-direction: column; gap: 8px; padding: 2px; }
 .atlas-recap-template-picker label { color: var(--atlas-text-secondary); font-size: 12px; }
@@ -41,3 +34,78 @@
 .atlas-route-dna-mask canvas { display: block; max-width: 100%; height: 280px; width: auto; }
 .atlas-route-dna-progress { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--atlas-text-secondary); }
 .atlas-route-dna-progress span { flex: 1; }
+
+.atlas-recap-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.atlas-recap-export-short { display: none; }
+
+
+
+.atlas-recap-mobile-tools, .atlas-recap-panel-close { display: none; }
+@media (max-width: 767px) {
+    .atlas-recap-page { position: fixed; inset: 0; z-index: 101; width: 100%; max-width: none; height: 100dvh; padding: 0; background: #101418; overflow: hidden; }
+    .atlas-recap-header { position: absolute; top: env(safe-area-inset-top, 0px); left: 8px; right: 8px; height: 44px; margin: 0; align-items: center; gap: 6px; z-index: 2; }
+    .atlas-recap-header .ant-btn { margin: 0; color: #f4f6f8; }
+    .atlas-recap-header h1 { font-size: 16px; margin: 0; color: #f4f6f8; }
+    .atlas-recap-header p, .atlas-recap-eyebrow { display: none; }
+    .atlas-recap-layout { display: block; height: 100%; }
+    .atlas-recap-preview-column { height: 100%; width: 100%; padding: calc(44px + env(safe-area-inset-top, 0px)) 0 calc(46px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; align-items: center; }
+    .atlas-recap-poster { width: min(100vw, calc((100dvh - 90px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 9 / 16)); height: auto; aspect-ratio: 9 / 16; flex: none; border: 0; border-radius: 0; box-shadow: none; }
+    .atlas-recap-playback { position: absolute; bottom: env(safe-area-inset-bottom, 0px); left: 12px; right: 12px; height: 44px; padding: 0; gap: 10px; }
+    .atlas-recap-playback .ant-btn { color: #f4f6f8; }
+    .atlas-recap-playback > span { color: #b7c1ca; }
+    .atlas-recap-mobile-tools { display: contents; }
+    .atlas-recap-tool.ant-btn { position: absolute; z-index: 4; width: 42px; height: 42px; padding: 0; border-radius: 14px; color: #f4f6f8; background: #101418d9; border: 1px solid #ffffff33; backdrop-filter: blur(12px); font-size: 19px; }
+    .atlas-recap-tool .ant-btn-icon svg { width: 18px; height: 18px; }
+    .atlas-recap-tool[aria-expanded="true"] { color: #bdf550; border-color: #bdf550; }
+    .atlas-recap-tool-period { left: 8px; top: calc(70px + env(safe-area-inset-top, 0px)); }
+    .atlas-recap-tool-background { left: 8px; top: calc(122px + env(safe-area-inset-top, 0px)); }
+    .atlas-recap-tool-settings { right: 8px; top: calc(70px + env(safe-area-inset-top, 0px)); }
+    .atlas-recap-tool-export { right: 8px; top: calc(122px + env(safe-area-inset-top, 0px)); }
+    .atlas-recap-controls { display: none; position: absolute; z-index: 3; top: calc(62px + env(safe-area-inset-top, 0px)); right: 58px; width: min(300px, calc(100vw - 116px)); max-height: calc(100dvh - 120px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; padding: 34px 10px 10px; border: 1px solid var(--atlas-border); border-radius: 16px; background: var(--atlas-surface); box-shadow: 0 12px 40px #0006; gap: 10px; }
+    .atlas-recap-controls.is-open { display: flex; }
+    .atlas-recap-controls[data-panel="period"], .atlas-recap-controls[data-panel="background"] { left: 58px; right: auto; }
+    .atlas-recap-controls > :not(.atlas-recap-panel-close) { display: none; }
+    .atlas-recap-controls[data-panel="settings"] > :is(.atlas-recap-template-picker, .atlas-orbit-settings, .atlas-route-dna-settings, .atlas-recap-duration),
+    .atlas-recap-controls[data-panel="period"] > .atlas-recap-period-panel,
+    .atlas-recap-controls[data-panel="background"] > .atlas-recap-background-panel,
+    .atlas-recap-controls[data-panel="export"] > .atlas-recap-export-panel { display: flex; }
+    .atlas-recap-controls > .ant-alert { display: block; }
+    .atlas-recap-panel-close.ant-btn { display: inline-flex; position: absolute; top: 3px; right: 3px; width: 30px; height: 30px; padding: 0; }
+    .atlas-recap-panel { border: 0; padding: 0; border-radius: 0; gap: 9px; }
+    .atlas-recap-panel h2 { font-size: 14px; }
+    .atlas-recap-panel label, .atlas-recap-duration label { font-size: 11px; }
+    .atlas-recap-note { font-size: 11px; line-height: 1.4; }
+    .atlas-recap-field { gap: 3px; }
+    .atlas-recap-page .ant-select { width: 100%; min-width: 0; font-size: 12px; }
+    .atlas-recap-page .ant-btn { font-size: 12px; }
+    .atlas-recap-page .ant-slider { margin-block: 9px; }
+    .atlas-recap-template-picker { gap: 4px; }
+    .atlas-recap-export-long { display: none; }
+    .atlas-recap-export-short { display: inline; }
+    .atlas-recap-result { padding: 8px; }
+    .atlas-route-dna-mask canvas { height: 92px; }
+    .atlas-recap-background-name { font-size: 11px; }
+    .atlas-recap-encoding strong { font-size: 26px; }
+}
+.atlas-recap-icon-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.atlas-recap-choice-label { color: var(--atlas-text-secondary); font-size: 12px; }
+.atlas-recap-icon-choices { display: flex; gap: 6px; }
+.atlas-recap-icon-choices .ant-btn { width: 40px; height: 36px; padding: 0; }
+.atlas-recap-icon-choices .ant-btn[aria-pressed="true"] { color: var(--atlas-primary); background: var(--atlas-primary-soft, #bdf55022); border-color: var(--atlas-primary); }
+.atlas-recap-icon-choices svg { width: 21px; height: 21px; }
+@media (max-width: 767px) {
+    .atlas-recap-controls,
+    .atlas-recap-controls[data-panel="period"], .atlas-recap-controls[data-panel="background"] { top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-height: min(65dvh, 500px); padding: 30px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; border-bottom: 0; z-index: 5; gap: 8px; }
+    .atlas-recap-controls::before { content: ''; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 4px; background: var(--atlas-text-secondary); opacity: .35; border-radius: 4px; }
+    .atlas-recap-controls[data-panel="settings"] > .atlas-orbit-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; align-items: center; }
+    .atlas-orbit-settings h2 { display: none; }
+    .atlas-recap-template-picker .atlas-recap-icon-field { flex-direction: row; align-items: center; gap: 12px; }
+    .atlas-recap-choice-label { font-size: 10px; line-height: 13px; }
+    .atlas-recap-icon-choices { gap: 4px; }
+    .atlas-recap-icon-choices .ant-btn { width: 34px; height: 32px; }
+    .atlas-recap-field { gap: 2px; }
+    .atlas-recap-controls[data-panel="settings"] > .atlas-recap-duration { display: grid; grid-template-columns: 135px minmax(0, 1fr); align-items: center; gap: 10px; }
+    .atlas-recap-controls[data-panel="export"] > .atlas-recap-export-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .atlas-recap-export-panel :is(h2, .atlas-recap-spec, .atlas-recap-note, .atlas-recap-result, .ant-progress) { grid-column: 1 / -1; }
+    .atlas-recap-export-panel .atlas-recap-spec { display: none; }
+}

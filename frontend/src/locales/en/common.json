@@ -1,5 +1,6 @@
 {
     "recap": {
+        "editor": { "settings": "Recap settings", "tools": "Recap tools", "close": "Close settings" },
         "orbit": {
             "settings": "Orbit settings",
             "periodPosition": "Year / month position",
@@ -7,15 +8,15 @@
             "left": "Top left",
             "center": "Top centre",
             "right": "Top right",
-            "periodSize": "Year / month size · {{percent}}%",
+            "periodSize": "Date size · {{percent}}%",
             "sizeLabel": "Year / month size",
             "routeShape": "Route area shape",
             "oval": "Oval",
             "sides": "Left and right sides",
             "rectangle": "Rectangle",
-            "routeHeight": "Route area height · {{percent}}%",
+            "routeHeight": "Height · {{percent}}%",
             "heightLabel": "Route area height",
-            "routePosition": "Route position: higher — lower",
+            "routePosition": "Higher — lower",
             "hint": "Reduce the area height, then move routes down to reveal your background. Preview and exports use the same settings.",
             "reset": "Reset Orbit settings"
         },
