@@ -28,9 +28,18 @@ export function createOrbitRenderer(data, options = {}) {
 
     function drawBase(ctx) {
         ctx.fillStyle = background; ctx.fillRect(0, 0, width, height);
-        const glow = ctx.createRadialGradient(width * 0.5, height * 0.48, 10, width * 0.5, height * 0.48, height * 0.5);
-        glow.addColorStop(0, '#1d2b20'); glow.addColorStop(1, background);
-        ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+        if (options.backgroundImage) {
+            ctx.drawImage(options.backgroundImage, 0, 0, width, height);
+            const dim = Math.max(0, Math.min(0.9, options.backgroundDim ?? 0.55));
+            ctx.fillStyle = `rgba(16, 20, 24, ${dim})`; ctx.fillRect(0, 0, width, height);
+            const shade = ctx.createLinearGradient(0, 0, 0, height);
+            shade.addColorStop(0, '#10141888'); shade.addColorStop(0.5, '#10141800'); shade.addColorStop(1, '#101418bb');
+            ctx.fillStyle = shade; ctx.fillRect(0, 0, width, height);
+        } else {
+            const glow = ctx.createRadialGradient(width * 0.5, height * 0.48, 10, width * 0.5, height * 0.48, height * 0.5);
+            glow.addColorStop(0, '#1d2b20'); glow.addColorStop(1, background);
+            ctx.fillStyle = glow; ctx.fillRect(0, 0, width, height);
+        }
         ctx.strokeStyle = '#ffffff05'; ctx.lineWidth = 1;
         for (let x = 60; x < width; x += 80) { ctx.beginPath(); ctx.moveTo(x, 320); ctx.lineTo(x, 1390); ctx.stroke(); }
         for (let y = 360; y < 1400; y += 80) { ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(width - 60, y); ctx.stroke(); }
@@ -113,6 +122,14 @@ export function createOrbitRenderer(data, options = {}) {
 
     return {
         template,
+        renderFinal(canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+            ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+            ctx.drawImage(finished, 0, 0, width, height);
+            ctx.restore();
+        },
         isInitial(time) {
             const state = timeline(time, template.duration);
             return state.settled || (!state.shatter && state.build === 0);

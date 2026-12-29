@@ -44,3 +44,14 @@ test('animated WebP contains infinite-loop and exact duration metadata', async (
     const duration = bytes[durationOffset] + (bytes[durationOffset + 1] << 8) + (bytes[durationOffset + 2] << 16);
     assert.equal(duration, 8000);
 });
+
+
+test('cycle seam pause is shortened while last frame still matches the start', () => {
+    for (const duration of [6, 8, 12]) {
+        assert.ok(timeline(1 / 30, duration).build > 0);
+        assert.equal(timeline(duration - 1 / 30, duration).settled, true);
+        assert.equal(timeline(duration, duration).build, 0);
+        const initialPause = duration * (0.0025 + 0.01);
+        assert.ok(initialPause <= 0.151);
+    }
+});

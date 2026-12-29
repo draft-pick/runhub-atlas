@@ -10,7 +10,7 @@ export function registerRecapTemplate(id, { config, createRenderer }) {
     registry.set(id, { config, createRenderer });
 }
 
-// Every template returns { template, render(canvas, time), dispose(), isInitial?(time) }.
+// Every template returns { template, render(canvas, time), renderFinal(canvas), dispose(), isInitial?(time) }.
 // Preview and both exporters operate on this contract without knowing the template.
 export function createRecapRenderer(data, options = {}) {
     const definition = registry.get(options.templateId || 'orbit');

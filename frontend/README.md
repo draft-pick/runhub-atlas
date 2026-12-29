@@ -20,7 +20,7 @@ If you are developing a production application, we recommend using TypeScript wi
 Open **Records → Create Atlas Recap** (`/recap`). Select a calendar month/year,
 preview the loop and export animated WebP or silent H.264 MP4. Defaults:
 1080 × 1920, 30 fps, 8 seconds / 240 frames. Duration is adjustable (6–12 s).
-There is no still-image export.
+The finished poster can also be exported as a full-resolution PNG, independently of the current playback position.
 
 ### Modules and extension contract
 
@@ -33,11 +33,13 @@ There is no still-image export.
 | Composition | `src/recap/renderer.js` |
 | Independent Voronoi Shatter & Rebuild | `src/recap/shatter.js`; accepts initial/final canvas snapshots |
 | Preview | `src/pages/RecapPage.jsx` |
+| Background decoding and local 9:16 raster | `src/recap/background.js` |
+| Final PNG snapshot | `src/recap/export/png.js` |
 | WebP frames, WASM fallback, animation container | `src/recap/export/webp.js`, `webp.worker.js`, `webp-mux.js` |
 | H.264 | `src/recap/export/mp4.js` |
 
 Register a new configuration/renderer with `registerRecapTemplate`. A renderer returns
-`{ template, render(canvas, time), dispose(), isInitial?(time) }`. Preview and exporters
+`{ template, render(canvas, time), renderFinal(canvas), dispose(), isInitial?(time) }`. Preview and exporters
 use this contract. Single activities, races and records can be supported by adapters to
 the activity/metric input. All animation state is computed from time and seeded geometry;
 there is no physics simulation or unseeded randomness. Metrics include runs without GPS.
@@ -123,3 +125,19 @@ device and are not guarantees for iPhone hardware.
 The forced WASM fallback was also run through the entire 240-frame real-data export
 in Chrome and WebKit and independently decoded to verify duration, infinite loop and
 identical endpoint pixels. Native Canvas/WebCodecs availability is not assumed.
+
+
+### Background images and final stills
+
+Users can choose a local background image (JPEG/PNG/WebP/AVIF, or HEIC/HEIF where
+browser decoding is available). It is centre-cropped to 9:16 once and retained as
+one 1080 × 1920 raster; the original object URL is released. Limits are 20 MB and
+40 megapixels. The raster is frozen even for an animated source, so exports remain
+deterministic. Dimming is adjustable. The image is never uploaded, and both preview
+and all three export formats use the same background options.
+
+`renderFinal(canvas)` renders the completed composition rather than the current
+animation frame. PNG therefore always includes final mileage, count and every route,
+even when playback is paused at zero. Changing/removing the background invalidates
+previous downloads. Starting/repeating a loop now has about 0.1 s of combined idle
+time at the default 8 s, versus about 0.52 s before; the first/last frames still match.

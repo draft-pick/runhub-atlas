@@ -7,7 +7,6 @@ import {
     Flex,
     Form,
     Input,
-    Tooltip,
 } from 'antd';
 
 import {
@@ -25,6 +24,7 @@ import {
     FiLogIn,
 } from 'react-icons/fi';
 
+import HoverTooltip from '@/components/HoverTooltip';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -169,7 +169,7 @@ export default function LoginPage() {
                     )}
 
                     <Flex justify="center" gap={12}>
-                        <Tooltip title={t('actions.back')}>
+                        <HoverTooltip title={t('actions.back')}>
                             <Button
                                 aria-label={t('actions.back')}
                                 icon={<FiArrowLeft size={22} />}
@@ -180,9 +180,9 @@ export default function LoginPage() {
                                     borderRadius: 16,
                                 }}
                             />
-                        </Tooltip>
+                        </HoverTooltip>
 
-                        <Tooltip title={t('actions.login')}>
+                        <HoverTooltip title={t('actions.login')}>
                             <Button
                                 type="primary"
                                 htmlType="submit"
@@ -195,7 +195,7 @@ export default function LoginPage() {
                                     borderRadius: 16,
                                 }}
                             />
-                        </Tooltip>
+                        </HoverTooltip>
                     </Flex>
                 </Form>
 

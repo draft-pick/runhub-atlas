@@ -1,5 +1,6 @@
 
-import { Segmented, Tooltip } from 'antd';
+import { Segmented } from 'antd';
+import HoverTooltip from '@/components/HoverTooltip';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -37,7 +38,7 @@ export default function ThemeSwitcher() {
             options={options.map(({ value, icon: Icon }) => ({
                 value,
                 label: (
-                    <Tooltip title={t(`theme.${value}`)}>
+                    <HoverTooltip title={t(`theme.${value}`)}>
                         <span
                             aria-label={t(`theme.${value}`)}
                             style={{
@@ -54,7 +55,7 @@ export default function ThemeSwitcher() {
                         >
                             <Icon size={20} aria-hidden="true" />
                         </span>
-                    </Tooltip>
+                    </HoverTooltip>
                 ),
             }))}
         />

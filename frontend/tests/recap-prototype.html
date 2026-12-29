@@ -2,6 +2,8 @@
 import '/src/styles/fonts.css';
 import { createRecapRenderer } from '/src/recap/index.js';
 import { loadRecapFonts } from '/src/recap/renderer.js';
+import { exportPoster } from '/src/recap/export/png.js';
+import { loadBackgroundImage } from '/src/recap/background.js';
 import { exportWebp } from '/src/recap/export/webp.js';
 import { exportMp4, supportsMp4 } from '/src/recap/export/mp4.js';
 await loadRecapFonts();
@@ -17,20 +19,31 @@ const activities = Array.from({length: 32}, (_, i) => ({
 }));
 window.data = {period: 'year', year: 2026, month: null, activity_count: activities.length,
     total_distance_meters: activities.reduce((sum, a) => sum + Number(a.distance_meters), 0), activities};
+window.backgroundImage = null;
 window.setRecap = (data) => {
     window.renderer?.dispose(); window.data = data;
-    window.renderer = createRecapRenderer(data, { cacheScale: 0.5 });
+    window.renderer = createRecapRenderer(data, { cacheScale: 0.5, backgroundImage: window.backgroundImage });
     window.renderer.render(document.querySelector('canvas'), 4.8);
 };
 window.setRecap(window.data);
 window.draw = (time) => window.renderer.render(document.querySelector('canvas'), time);
 window.exportRecap = async (format, options = {}) => {
-    const renderer = createRecapRenderer(window.data, options.template);
+    const renderer = createRecapRenderer(window.data, { backgroundImage: window.backgroundImage, ...options.template });
     try {
-        const blob = await (format === 'webp' ? exportWebp(renderer, options) : exportMp4(renderer, options));
+        const blob = await (format === 'png' ? exportPoster(renderer, options) : format === 'webp' ? exportWebp(renderer, options) : exportMp4(renderer, options));
         const base64 = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob); });
         return {size: blob.size, base64};
     } finally { renderer.dispose(); }
+};
+window.addBackground = async () => {
+    const source = document.createElement('canvas'); source.width = 600; source.height = 400;
+    const ctx = source.getContext('2d');
+    ctx.fillStyle = '#d24a20'; ctx.fillRect(0, 0, 600, 400);
+    ctx.fillStyle = '#1657a8'; ctx.fillRect(300, 0, 300, 400);
+    const blob = await new Promise((resolve) => source.toBlob(resolve, 'image/png'));
+    window.backgroundImage = await loadBackgroundImage(new File([blob], 'background.png', { type: 'image/png' }));
+    window.setRecap(window.data);
+    return await new Promise((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob); });
 };
 window.mp4Supported = await supportsMp4();
 window.ready = true;

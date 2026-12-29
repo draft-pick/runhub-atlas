@@ -9,8 +9,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:recap": "node --test tests/recap-unit.test.mjs",
-    "test:recap:browser": "playwright test",
-    "build:recap-test": "vite build --config tests/vite.recap.config.mjs"
+    "test:recap:browser": "playwright test recap-browser.spec.mjs",
+    "build:recap-test": "vite build --config tests/vite.recap.config.mjs",
+    "test:login:browser": "playwright test login-browser.spec.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

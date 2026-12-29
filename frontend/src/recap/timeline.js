@@ -5,14 +5,14 @@ export function timeline(time, duration = 8) {
     const phase = ((time % duration) + duration) % duration / duration;
     return {
         phase,
-        build: clamp((phase - 0.04) / 0.55),
+        build: clamp((phase - 0.0025) / 0.5875),
         hold: phase >= 0.59 && phase < 0.735,
         crack: smooth((phase - 0.71) / 0.055) * (1 - smooth((phase - 0.84) / 0.12)),
         explode: smooth((phase - 0.755) / 0.105),
-        rebuild: smooth((phase - 0.86) / 0.115),
-        shatter: phase >= 0.71 && phase < 0.975,
-        reset: phase >= 0.86,
-        settled: phase >= 0.975,
+        rebuild: smooth((phase - 0.85) / 0.14),
+        shatter: phase >= 0.71 && phase < 0.99,
+        reset: phase >= 0.85,
+        settled: phase >= 0.99,
     };
 }
 

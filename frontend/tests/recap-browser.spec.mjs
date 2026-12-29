@@ -15,6 +15,19 @@ async function prototype(page) {
     }
 }
 
+
+async function mockRecapPage(page, data) {
+    await page.route('**/api/**', async (route) => {
+        const url = new URL(route.request().url());
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        let body = {};
+        if (url.pathname.endsWith('/accounts/me/')) body = { id: 1, username: 'recap-test', athlete_profile: { onboarding_completed: true } };
+        if (url.pathname.endsWith('/records/garmin/status/')) body = { status: 'idle', is_connected: false };
+        if (url.pathname.endsWith('/records/recap/')) body = { ...data, available_years: [2026], route_count: data.activities.filter((a) => a.route).length, pending_tracks: 0 };
+        await route.fulfill({ json: body });
+    });
+}
+
 test('deterministic seamless preview and bounded frame time', async ({ page }, info) => {
     await prototype(page);
     const result = await page.evaluate(() => {
@@ -85,15 +98,7 @@ test('Recap page responds to period selection on mobile and desktop', async ({ p
     let data;
     await prototype(page);
     data = await page.evaluate(() => window.data);
-    await page.route('**/api/**', async (route) => {
-        const url = new URL(route.request().url());
-        if (!url.pathname.startsWith('/api/')) return route.continue();
-        let body = {};
-        if (url.pathname.endsWith('/accounts/me/')) body = { id: 1, username: 'recap-test', athlete_profile: { onboarding_completed: true } };
-        if (url.pathname.endsWith('/records/garmin/status/')) body = { status: 'idle', is_connected: false };
-        if (url.pathname.endsWith('/records/recap/')) body = { ...data, available_years: [2026], route_count: data.activities.filter((a) => a.route).length, pending_tracks: 0 };
-        await route.fulfill({ json: body });
-    });
+    await mockRecapPage(page, data);
     await page.goto('/recap');
     await expect(page.getByRole('heading', { name: 'Atlas Recap' })).toBeVisible();
     await expect(page.locator('.atlas-recap-poster canvas')).toBeVisible();
@@ -116,4 +121,66 @@ test('export cancellation releases encoder without creating a file', async ({ pa
         } catch (error) { return error.name; }
     });
     expect(result).toBe('AbortError');
+});
+
+
+test('background upload, final PNG download and removal work without uploading the photo', async ({ page }, info) => {
+    await prototype(page);
+    const fixture = await page.evaluate(() => window.addBackground());
+    const data = await page.evaluate(() => window.data);
+    await mockRecapPage(page, data);
+    const uploads = [];
+    page.on('request', (request) => { if (request.method() === 'POST') uploads.push(request.url()); });
+    await page.goto('/recap');
+    await expect(page.locator('.atlas-recap-poster canvas')).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles({ name: 'background.png', mimeType: 'image/png', buffer: Buffer.from(fixture, 'base64') });
+    await expect(page.locator('.atlas-recap-background-name')).toHaveText('background.png');
+    await page.getByRole('button', { name: /Final image|Итоговое изображение/ }).click();
+    const link = page.locator('.atlas-recap-result a');
+    await expect(link).toHaveAttribute('download', /\.png$/);
+    const pendingDownload = page.waitForEvent('download');
+    await link.click();
+    const download = await pendingDownload;
+    const filename = info.outputPath('custom-background-poster.png');
+    await download.saveAs(filename);
+    const png = await readFile(filename);
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.readUInt32BE(16)).toBe(1080);
+    expect(png.readUInt32BE(20)).toBe(1920);
+    expect(uploads).toEqual([]);
+    await page.getByRole('button', { name: /Remove image|Убрать изображение/ }).click();
+    await expect(page.locator('.atlas-recap-background-name')).toHaveCount(0);
+    await expect(link).toHaveCount(0);
+});
+
+test('final PNG contains the custom background and is independent of playback position', async ({ page }, info) => {
+    await prototype(page);
+    await page.evaluate(() => window.addBackground());
+    const result = await page.evaluate(async () => {
+        window.draw(0);
+        const first = await window.exportRecap('png');
+        window.draw(2.5);
+        const second = await window.exportRecap('png');
+        const image = new Image(); image.src = `data:image/png;base64,${first.base64}`; await image.decode();
+        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+        const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0);
+        const left = Array.from(ctx.getImageData(20, 300, 1, 1).data);
+        const right = Array.from(ctx.getImageData(1060, 300, 1, 1).data);
+        return { identical: first.base64 === second.base64, left, right, file: first };
+    });
+    expect(result.identical).toBe(true);
+    expect(result.left[0]).toBeGreaterThan(result.left[2]);
+    expect(result.right[2]).toBeGreaterThan(result.right[0]);
+    await writeFile(info.outputPath('completed-poster.png'), Buffer.from(result.file.base64, 'base64'));
+});
+
+test('unsupported backgrounds show an error and do not break poster exports', async ({ page }) => {
+    await prototype(page);
+    const data = await page.evaluate(() => window.data);
+    await mockRecapPage(page, data);
+    await page.goto('/recap');
+    await expect(page.locator('.atlas-recap-poster canvas')).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles({ name: 'unsupported.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg></svg>') });
+    await expect(page.locator('.ant-alert')).toContainText('JPEG');
+    await expect(page.getByRole('button', { name: /Final image|Итоговое изображение/ })).toBeEnabled();
 });

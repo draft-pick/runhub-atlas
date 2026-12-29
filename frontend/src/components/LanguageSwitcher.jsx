@@ -1,5 +1,6 @@
 
-import { Segmented, Tooltip } from 'antd';
+import { Segmented } from 'antd';
+import HoverTooltip from '@/components/HoverTooltip';
 import { useTranslation } from 'react-i18next';
 
 const languages = [
@@ -28,7 +29,7 @@ export default function LanguageSwitcher() {
             options={languages.map(({ value, label, title }) => ({
                 value,
                 label: (
-                    <Tooltip title={title}>
+                    <HoverTooltip title={title}>
                         <span
                             aria-label={title}
                             style={{
@@ -47,7 +48,7 @@ export default function LanguageSwitcher() {
                         >
                             {label}
                         </span>
-                    </Tooltip>
+                    </HoverTooltip>
                 ),
             }))}
         />

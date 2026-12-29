@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, Empty, Progress, Select, Slider, Spin } from 'antd';
-import { FiArrowLeft, FiDownload, FiPause, FiPlay, FiRefreshCw, FiX } from 'react-icons/fi';
+import { FiArrowLeft, FiDownload, FiPause, FiPlay, FiRefreshCw, FiX, FiImage } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import recordsApi from '@/api/records';
 import { createRecapRenderer } from '@/recap/index';
 import { loadRecapFonts } from '@/recap/renderer';
+import { loadBackgroundImage } from '@/recap/background';
+import { exportPoster } from '@/recap/export/png';
 import { exportWebp } from '@/recap/export/webp';
 import { exportMp4, supportsMp4 } from '@/recap/export/mp4';
 import '@/styles/recap.css';
@@ -29,6 +31,13 @@ export default function RecapPage() {
     const [progress, setProgress] = useState(0);
     const [mp4Supported, setMp4Supported] = useState(null);
     const [result, setResult] = useState(null);
+    const [backgroundImage, setBackgroundImage] = useState(null);
+    const [backgroundDim, setBackgroundDim] = useState(0.55);
+    const [backgroundLoading, setBackgroundLoading] = useState(false);
+    const [backgroundError, setBackgroundError] = useState(null);
+    const [exportFormat, setExportFormat] = useState(null);
+    const backgroundRequest = useRef(0);
+    const backgroundInput = useRef(null);
     const canvas = useRef(null);
     const renderer = useRef(null);
     const time = useRef(0);
@@ -64,7 +73,7 @@ export default function RecapPage() {
         async function begin() {
             await loadRecapFonts();
             if (cancelled || !canvas.current) return;
-            const instance = createRecapRenderer(data, { duration, locale, cacheScale: 0.5 });
+            const instance = createRecapRenderer(data, { duration, locale, cacheScale: 0.5, backgroundImage: backgroundImage?.canvas, backgroundDim });
             renderer.current = instance;
             time.current %= duration;
             instance.render(canvas.current, time.current);
@@ -85,21 +94,44 @@ export default function RecapPage() {
             cancelled = true; cancelAnimationFrame(frame);
             renderer.current?.dispose(); renderer.current = null;
         };
-    }, [data, loading, duration, locale, playing, busy]);
+    }, [data, loading, duration, locale, playing, busy, backgroundImage, backgroundDim]);
+
+    useEffect(() => () => {
+        if (backgroundImage) backgroundImage.canvas.width = backgroundImage.canvas.height = 1;
+    }, [backgroundImage]);
+
+    async function chooseBackground(event) {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        const request = ++backgroundRequest.current;
+        setBackgroundLoading(true); setBackgroundError(null);
+        try {
+            const image = await loadBackgroundImage(file);
+            if (!mounted.current || request !== backgroundRequest.current) {
+                image.width = image.height = 1; return;
+            }
+            setBackgroundImage({ canvas: image, name: file.name }); setResult(null);
+        } catch (error) {
+            if (mounted.current && request === backgroundRequest.current) setBackgroundError(error.message);
+        } finally {
+            if (mounted.current && request === backgroundRequest.current) setBackgroundLoading(false);
+        }
+    }
 
     useEffect(() => () => { if (result?.url) URL.revokeObjectURL(result.url); }, [result]);
 
     async function generate(format) {
-        if (!data?.activity_count || busy) return;
+        if (!data?.activity_count || busy || backgroundLoading) return;
         const controller = new AbortController(); exportController.current = controller;
-        setBusy(true); setPlaying(false); setError(null); setProgress(0); setResult(null);
+        setBusy(true); setExportFormat(format); setPlaying(false); setError(null); setProgress(0); setResult(null);
         let instance;
         try {
             await loadRecapFonts();
             controller.signal.throwIfAborted();
-            instance = createRecapRenderer(data, { duration, locale });
+            instance = createRecapRenderer(data, { duration, locale, backgroundImage: backgroundImage?.canvas, backgroundDim });
             const options = { signal: controller.signal, onProgress: (value) => { if (mounted.current) setProgress(Math.round(value * 100)); } };
-            const blob = await (format === 'webp' ? exportWebp(instance, options) : exportMp4(instance, options));
+            const blob = await (format === 'png' ? exportPoster(instance, options) : format === 'webp' ? exportWebp(instance, options) : exportMp4(instance, options));
             controller.signal.throwIfAborted();
             if (mounted.current) setResult({
                 url: URL.createObjectURL(blob), size: blob.size,
@@ -124,7 +156,7 @@ export default function RecapPage() {
                         {loading ? <Spin size="large" /> : data?.activity_count ? (
                             <canvas ref={canvas} width={540} height={960} role="img" aria-label={t('recap.previewLabel', { count: data.activity_count })} />
                         ) : <Empty description={t('recap.empty')} />}
-                        {busy && <div className="atlas-recap-encoding"><Spin /><strong>{progress}%</strong><span>{t('recap.encoding')}</span></div>}
+                        {busy && <div className="atlas-recap-encoding"><Spin /><strong>{progress}%</strong><span>{t(exportFormat === 'png' ? 'recap.savingImage' : 'recap.encoding')}</span></div>}
                     </div>
                     {data?.activity_count > 0 && !loading && (
                         <div className="atlas-recap-playback">
@@ -151,17 +183,28 @@ export default function RecapPage() {
                         {data?.pending_tracks > 0 && <Alert type="info" showIcon title={t('recap.pending', { count: data.pending_tracks })} />}
                     </div>
                     <div className="atlas-recap-panel">
-                        <h2>{t('recap.composition')}</h2>
-                        <span className="atlas-recap-template-name">Orbit / Shatter & Rebuild</span>
+                        <h2>{t('recap.background')}</h2>
+                        <input ref={backgroundInput} type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden aria-label={t('recap.chooseBackground')} onChange={chooseBackground} disabled={busy || backgroundLoading} />
+                        <Button icon={<FiImage />} loading={backgroundLoading} disabled={busy} onClick={() => backgroundInput.current?.click()}>{t(backgroundImage ? 'recap.replaceBackground' : 'recap.chooseBackground')}</Button>
+                        {backgroundImage && <>
+                            <span className="atlas-recap-background-name">{backgroundImage.name}</span>
+                            <label htmlFor="recap-background-dim">{t('recap.backgroundDim', { percent: Math.round(backgroundDim * 100) })}</label>
+                            <Slider id="recap-background-dim" min={0} max={0.9} step={0.05} value={backgroundDim} disabled={busy} onChange={(value) => { setBackgroundDim(value); setResult(null); }} />
+                            <Button type="text" icon={<FiX />} disabled={busy || backgroundLoading} onClick={() => { backgroundRequest.current++; setBackgroundImage(null); setBackgroundError(null); setResult(null); }}>{t('recap.removeBackground')}</Button>
+                        </>}
+                        <p className="atlas-recap-note">{t('recap.backgroundHint')}</p>
+                        {backgroundError && <Alert type="error" showIcon title={t(backgroundError === 'BACKGROUND_SIZE' ? 'recap.backgroundSize' : backgroundError === 'BACKGROUND_TYPE' ? 'recap.backgroundType' : 'recap.backgroundDecode')} />}
+                    </div>
+                    <div className="atlas-recap-duration">
                         <label htmlFor="recap-duration">{t('recap.duration', { seconds: duration })}</label>
-                        <Slider id="recap-duration" min={6} max={12} step={1} value={duration} disabled={busy} onChange={setDuration} />
-                        <p className="atlas-recap-note">{t('recap.chronology')}</p>
+                        <Slider id="recap-duration" min={6} max={12} step={1} value={duration} disabled={busy} onChange={(value) => { setDuration(value); setResult(null); }} />
                     </div>
                     <div className="atlas-recap-panel">
                         <h2>{t('recap.export')}</h2>
                         <p className="atlas-recap-spec">1080 × 1920 · 30 FPS · 9:16</p>
-                        <Button type="primary" icon={<FiDownload />} block disabled={busy || loading || !data?.activity_count} onClick={() => generate('webp')}>Animated WebP</Button>
-                        <Button icon={<FiDownload />} block disabled={busy || loading || !data?.activity_count || !mp4Supported} onClick={() => generate('mp4')}>MP4 · H.264</Button>
+                        <Button type="primary" icon={<FiDownload />} block disabled={busy || backgroundLoading || loading || !data?.activity_count || !mp4Supported} onClick={() => generate('mp4')}>MP4 · H.264</Button>
+                        <Button icon={<FiImage />} block disabled={busy || backgroundLoading || loading || !data?.activity_count} onClick={() => generate('png')}>{t('recap.saveImage')}</Button>
+                        <Button icon={<FiDownload />} block disabled={busy || backgroundLoading || loading || !data?.activity_count} onClick={() => generate('webp')}>Animated WebP</Button>
                         {mp4Supported === false && <p className="atlas-recap-note">{t('recap.noMp4')}</p>}
                         {busy && <><Progress percent={progress} showInfo={false} /><Button block icon={<FiX />} onClick={() => exportController.current?.abort()}>{t('recap.cancel')}</Button></>}
                         {result && <div className="atlas-recap-result"><a href={result.url} download={result.filename}><FiDownload /> {t('recap.download')}</a><span>{(result.size / 1024 / 1024).toFixed(2)} MB</span>{result.size > 5 * 1024 * 1024 && <p>{t('recap.largeFile')}</p>}</div>}
